@@ -15,11 +15,7 @@ Starfield.esm,Goodbye,GenericFemale01,sound/voice/starfield.esm/genericfemale01/
 Starfield.esm,Goodbye,GenericFemale01,sound/voice/starfield.esm/genericfemale01/00086af9.wem,So long.
 Starfield.esm,Bye,GenericFemale01,sound/voice/starfield.esm/genericfemale01/00298827.wem,Bye.
 Starfield.esm,Bye,GenericFemale01,sound/voice/starfield.esm/genericfemale01/00a64d24.wem,Bye.
-Starfield.esm,Hold on,GenericFemale01,sound/voice/starfield.esm/genericfemale01/008c7be9.wem,"Hold on, you're trying to confuse me, aren't you?"
-Starfield.esm,Just a second,GenericFemale01,sound/voice/starfield.esm/genericfemale01/0091a33f.wem,"Give me a second to think, will you?"
 Starfield.esm,Just a second,GenericFemale01,sound/voice/starfield.esm/genericfemale01/001a397a.wem,Just give me a minute.
-Starfield.esm,Let me see,GenericFemale01,sound/voice/starfield.esm/genericfemale01/000ed928.wem,Let me think about it.
-Starfield.esm,Let me see,GenericFemale01,sound/voice/starfield.esm/genericfemale01/0097a782.wem,Let me think about this.
 Starfield.esm,Hey there,GenericFemale01,sound/voice/starfield.esm/genericfemale01/003a7eb8.wem,Hello.
 Starfield.esm,Hey there,GenericFemale01,sound/voice/starfield.esm/genericfemale01/00ace964.wem,Hey there.
 Starfield.esm,Hey there,GenericFemale01,sound/voice/starfield.esm/genericfemale01/00cf909b.wem,Hey there.
@@ -27,6 +23,14 @@ Starfield.esm,Hey there,GenericFemale01,sound/voice/starfield.esm/genericfemale0
 Starfield.esm,Hey there,GenericFemale01,sound/voice/starfield.esm/genericfemale01/00dcf8dc.wem,Hey...
 Starfield.esm,Hey there,GenericFemale01,sound/voice/starfield.esm/genericfemale01/00744c40.wem,Hi there.
 Starfield.esm,Hey there,GenericFemale01,sound/voice/starfield.esm/genericfemale01/007b662a.wem,Nice to see you.
+Starfield.esm,Combat,GenericFemale01,sound/voice/starfield.esm/genericfemale01/004421da.wem,Get down!
+Starfield.esm,Combat,GenericFemale01,sound/voice/starfield.esm/genericfemale01/008fbdf2.wem,Look out!
+Starfield.esm,Combat,GenericFemale01,sound/voice/starfield.esm/genericfemale01/00b70909.wem,Open fire!
+Starfield.esm,Combat,GenericFemale01,sound/voice/starfield.esm/genericfemale01/00cb5e5e.wem,Push forward!
+Starfield.esm,Combat,GenericFemale01,sound/voice/starfield.esm/genericfemale01/006c9353.wem,We're under attack!
+Starfield.esm,Combat,GenericFemale01,sound/voice/starfield.esm/genericfemale01/00eb9fea.wem,We're under attack!
+Starfield.esm,Combat,GenericFemale01,sound/voice/starfield.esm/genericfemale01/00663cc4.wem,Weapons free!
+Starfield.esm,Hit,GenericFemale01,sound/voice/starfield.esm/genericfemale01/0013c71f.wem,Ugh.
 Starfield.esm,Thanks,GenericFemale02,sound/voice/starfield.esm/genericfemale02/006af6d7.wem,Thanks for the lift.
 Starfield.esm,Thank you,GenericFemale02,sound/voice/starfield.esm/genericfemale02/00935541.wem,Thank you...
 Starfield.esm,Appreciate it,GenericFemale02,sound/voice/starfield.esm/genericfemale02/00c9c1b8.wem,I'd appreciate that.
@@ -43,14 +47,20 @@ Starfield.esm,Goodbye,GenericFemale02,sound/voice/starfield.esm/genericfemale02/
 Starfield.esm,Goodbye,GenericFemale02,sound/voice/starfield.esm/genericfemale02/00c20ece.wem,Goodbye.
 Starfield.esm,Goodbye,GenericFemale02,sound/voice/starfield.esm/genericfemale02/0071bd80.wem,So long.
 Starfield.esm,Bye,GenericFemale02,sound/voice/starfield.esm/genericfemale02/00a64d24.wem,Bye.
-Starfield.esm,Hold on,GenericFemale02,sound/voice/starfield.esm/genericfemale02/008c7be9.wem,"Hold on, you're trying to confuse me, aren't you?"
-Starfield.esm,Let me see,GenericFemale02,sound/voice/starfield.esm/genericfemale02/000ed928.wem,Let me think about it.
 Starfield.esm,Hey there,GenericFemale02,sound/voice/starfield.esm/genericfemale02/003a7eb8.wem,Hello.
 Starfield.esm,Hey there,GenericFemale02,sound/voice/starfield.esm/genericfemale02/00083a38.wem,Hey there.
 Starfield.esm,Hey there,GenericFemale02,sound/voice/starfield.esm/genericfemale02/00ace964.wem,Hey there.
 Starfield.esm,Hey there,GenericFemale02,sound/voice/starfield.esm/genericfemale02/00f34445.wem,Hey.
 Starfield.esm,Hey there,GenericFemale02,sound/voice/starfield.esm/genericfemale02/00dcf8dc.wem,Hey...
 Starfield.esm,Hey there,GenericFemale02,sound/voice/starfield.esm/genericfemale02/007b662a.wem,Nice to see you.
+Starfield.esm,Combat,GenericFemale02,sound/voice/starfield.esm/genericfemale02/004421da.wem,Get down!
+Starfield.esm,Combat,GenericFemale02,sound/voice/starfield.esm/genericfemale02/008fbdf2.wem,Look out!
+Starfield.esm,Combat,GenericFemale02,sound/voice/starfield.esm/genericfemale02/00205d7e.wem,Open fire!
+Starfield.esm,Combat,GenericFemale02,sound/voice/starfield.esm/genericfemale02/00b70909.wem,Open fire!
+Starfield.esm,Combat,GenericFemale02,sound/voice/starfield.esm/genericfemale02/00cb5e5e.wem,Push forward!
+Starfield.esm,Combat,GenericFemale02,sound/voice/starfield.esm/genericfemale02/006c9353.wem,We're under attack!
+Starfield.esm,Combat,GenericFemale02,sound/voice/starfield.esm/genericfemale02/00eb9fea.wem,We're under attack!
+Starfield.esm,Combat,GenericFemale02,sound/voice/starfield.esm/genericfemale02/00663cc4.wem,Weapons free!
 Starfield.esm,Thanks,GenericFemale03,sound/voice/starfield.esm/genericfemale03/00107d1f.wem,Thanks again!
 Starfield.esm,Thanks,GenericFemale03,sound/voice/starfield.esm/genericfemale03/00ee4a9d.wem,Thanks again!
 Starfield.esm,Thanks,GenericFemale03,sound/voice/starfield.esm/genericfemale03/008b1294.wem,Thanks for having my back.
@@ -67,8 +77,6 @@ Starfield.esm,Goodbye,GenericFemale03,sound/voice/starfield.esm/genericfemale03/
 Starfield.esm,Goodbye,GenericFemale03,sound/voice/starfield.esm/genericfemale03/00a19b8c.wem,Goodbye.
 Starfield.esm,Bye,GenericFemale03,sound/voice/starfield.esm/genericfemale03/008aba99.wem,Bye-bye!
 Starfield.esm,Bye,GenericFemale03,sound/voice/starfield.esm/genericfemale03/00a64d24.wem,Bye.
-Starfield.esm,Hold on,GenericFemale03,sound/voice/starfield.esm/genericfemale03/008c7be9.wem,"Hold on, you're trying to confuse me, aren't you?"
-Starfield.esm,Let me see,GenericFemale03,sound/voice/starfield.esm/genericfemale03/000ed928.wem,Let me think about it.
 Starfield.esm,Hey there,GenericFemale03,sound/voice/starfield.esm/genericfemale03/003a7eb8.wem,Hello.
 Starfield.esm,Hey there,GenericFemale03,sound/voice/starfield.esm/genericfemale03/00083a38.wem,Hey there.
 Starfield.esm,Hey there,GenericFemale03,sound/voice/starfield.esm/genericfemale03/00387dc1.wem,Hey there.
@@ -79,6 +87,13 @@ Starfield.esm,Hey there,GenericFemale03,sound/voice/starfield.esm/genericfemale0
 Starfield.esm,Hey there,GenericFemale03,sound/voice/starfield.esm/genericfemale03/00f34445.wem,Hey.
 Starfield.esm,Hey there,GenericFemale03,sound/voice/starfield.esm/genericfemale03/00dcf8dc.wem,Hey...
 Starfield.esm,Hey there,GenericFemale03,sound/voice/starfield.esm/genericfemale03/007b662a.wem,Nice to see you.
+Starfield.esm,Combat,GenericFemale03,sound/voice/starfield.esm/genericfemale03/004421da.wem,Get down!
+Starfield.esm,Combat,GenericFemale03,sound/voice/starfield.esm/genericfemale03/008fbdf2.wem,Look out!
+Starfield.esm,Combat,GenericFemale03,sound/voice/starfield.esm/genericfemale03/00b70909.wem,Open fire!
+Starfield.esm,Combat,GenericFemale03,sound/voice/starfield.esm/genericfemale03/00cb5e5e.wem,Push forward!
+Starfield.esm,Combat,GenericFemale03,sound/voice/starfield.esm/genericfemale03/006c9353.wem,We're under attack!
+Starfield.esm,Combat,GenericFemale03,sound/voice/starfield.esm/genericfemale03/00eb9fea.wem,We're under attack!
+Starfield.esm,Combat,GenericFemale03,sound/voice/starfield.esm/genericfemale03/00663cc4.wem,Weapons free!
 Starfield.esm,Thanks,GenericFemale04,sound/voice/starfield.esm/genericfemale04/00107d1f.wem,Thanks again!
 Starfield.esm,Thanks,GenericFemale04,sound/voice/starfield.esm/genericfemale04/001dd842.wem,Thanks for the advice.
 Starfield.esm,Thanks,GenericFemale04,sound/voice/starfield.esm/genericfemale04/006af6d7.wem,Thanks for the lift.
@@ -100,19 +115,23 @@ Starfield.esm,Goodbye,GenericFemale04,sound/voice/starfield.esm/genericfemale04/
 Starfield.esm,Goodbye,GenericFemale04,sound/voice/starfield.esm/genericfemale04/000d0bec.wem,Goodbye...
 Starfield.esm,Bye,GenericFemale04,sound/voice/starfield.esm/genericfemale04/0044ddb4.wem,Bye bye.
 Starfield.esm,Bye,GenericFemale04,sound/voice/starfield.esm/genericfemale04/00a64d24.wem,Bye.
-Starfield.esm,Hold on,GenericFemale04,sound/voice/starfield.esm/genericfemale04/008c7be9.wem,"Hold on, you're trying to confuse me, aren't you?"
 Starfield.esm,Let me see,GenericFemale04,sound/voice/starfield.esm/genericfemale04/00ed7c0f.wem,Let me see...
-Starfield.esm,Let me see,GenericFemale04,sound/voice/starfield.esm/genericfemale04/000ed928.wem,Let me think about it.
 Starfield.esm,Hey there,GenericFemale04,sound/voice/starfield.esm/genericfemale04/009f13af.wem,Hello!
 Starfield.esm,Hey there,GenericFemale04,sound/voice/starfield.esm/genericfemale04/0017ca9e.wem,Hello.
 Starfield.esm,Hey there,GenericFemale04,sound/voice/starfield.esm/genericfemale04/003a7eb8.wem,Hello.
 Starfield.esm,Hey there,GenericFemale04,sound/voice/starfield.esm/genericfemale04/00387dc1.wem,Hey there.
 Starfield.esm,Hey there,GenericFemale04,sound/voice/starfield.esm/genericfemale04/00ace964.wem,Hey there.
-Starfield.esm,Hey there,GenericFemale04,sound/voice/starfield.esm/genericfemale04/00b95790.wem,Hey. Howzit?
 Starfield.esm,Hey there,GenericFemale04,sound/voice/starfield.esm/genericfemale04/00dcf8dc.wem,Hey...
 Starfield.esm,Hey there,GenericFemale04,sound/voice/starfield.esm/genericfemale04/009e790d.wem,"Hi there, friend."
 Starfield.esm,Hey there,GenericFemale04,sound/voice/starfield.esm/genericfemale04/007b662a.wem,Nice to see you.
-Starfield.esm,Got a minute,GenericFemale04,sound/voice/starfield.esm/genericfemale04/002ef7e5.wem,Got a moment to spare?
+Starfield.esm,Combat,GenericFemale04,sound/voice/starfield.esm/genericfemale04/004421da.wem,Get down!
+Starfield.esm,Combat,GenericFemale04,sound/voice/starfield.esm/genericfemale04/008fbdf2.wem,Look out!
+Starfield.esm,Combat,GenericFemale04,sound/voice/starfield.esm/genericfemale04/00205d7e.wem,Open fire!
+Starfield.esm,Combat,GenericFemale04,sound/voice/starfield.esm/genericfemale04/00b70909.wem,Open fire!
+Starfield.esm,Combat,GenericFemale04,sound/voice/starfield.esm/genericfemale04/00cb5e5e.wem,Push forward!
+Starfield.esm,Combat,GenericFemale04,sound/voice/starfield.esm/genericfemale04/006c9353.wem,We're under attack!
+Starfield.esm,Combat,GenericFemale04,sound/voice/starfield.esm/genericfemale04/00eb9fea.wem,We're under attack!
+Starfield.esm,Combat,GenericFemale04,sound/voice/starfield.esm/genericfemale04/00663cc4.wem,Weapons free!
 Starfield.esm,Thanks,GenericFemale05,sound/voice/starfield.esm/genericfemale05/00ee4a9d.wem,Thanks again!
 Starfield.esm,Thanks,GenericFemale05,sound/voice/starfield.esm/genericfemale05/006af6d7.wem,Thanks for the lift.
 Starfield.esm,Thank you,GenericFemale05,sound/voice/starfield.esm/genericfemale05/00935541.wem,Thank you...
@@ -125,12 +144,18 @@ Starfield.esm,Goodbye,GenericFemale05,sound/voice/starfield.esm/genericfemale05/
 Starfield.esm,Goodbye,GenericFemale05,sound/voice/starfield.esm/genericfemale05/00a19b8c.wem,Goodbye.
 Starfield.esm,Goodbye,GenericFemale05,sound/voice/starfield.esm/genericfemale05/00086af9.wem,So long.
 Starfield.esm,Bye,GenericFemale05,sound/voice/starfield.esm/genericfemale05/00a64d24.wem,Bye.
-Starfield.esm,Hold on,GenericFemale05,sound/voice/starfield.esm/genericfemale05/008c7be9.wem,"Hold on, you're trying to confuse me, aren't you?"
-Starfield.esm,Let me see,GenericFemale05,sound/voice/starfield.esm/genericfemale05/000ed928.wem,Let me think about it.
 Starfield.esm,Hey there,GenericFemale05,sound/voice/starfield.esm/genericfemale05/003a7eb8.wem,Hello.
 Starfield.esm,Hey there,GenericFemale05,sound/voice/starfield.esm/genericfemale05/00437350.wem,Hey there.
 Starfield.esm,Hey there,GenericFemale05,sound/voice/starfield.esm/genericfemale05/00ace964.wem,Hey there.
 Starfield.esm,Hey there,GenericFemale05,sound/voice/starfield.esm/genericfemale05/00dcf8dc.wem,Hey...
+Starfield.esm,Combat,GenericFemale05,sound/voice/starfield.esm/genericfemale05/004421da.wem,Get down!
+Starfield.esm,Combat,GenericFemale05,sound/voice/starfield.esm/genericfemale05/008fbdf2.wem,Look out!
+Starfield.esm,Combat,GenericFemale05,sound/voice/starfield.esm/genericfemale05/00b70909.wem,Open fire!
+Starfield.esm,Combat,GenericFemale05,sound/voice/starfield.esm/genericfemale05/00cb5e5e.wem,Push forward!
+Starfield.esm,Combat,GenericFemale05,sound/voice/starfield.esm/genericfemale05/006c9353.wem,We're under attack!
+Starfield.esm,Combat,GenericFemale05,sound/voice/starfield.esm/genericfemale05/00eb9fea.wem,We're under attack!
+Starfield.esm,Combat,GenericFemale05,sound/voice/starfield.esm/genericfemale05/00663cc4.wem,Weapons free!
+Starfield.esm,Hit,GenericFemale05,sound/voice/starfield.esm/genericfemale05/0013c71f.wem,Ugh.
 Starfield.esm,Thanks,GenericFemale06,sound/voice/starfield.esm/genericfemale06/006af6d7.wem,Thanks for the lift.
 Starfield.esm,Thank you,GenericFemale06,sound/voice/starfield.esm/genericfemale06/00935541.wem,Thank you...
 Starfield.esm,Appreciate it,GenericFemale06,sound/voice/starfield.esm/genericfemale06/00c9c1b8.wem,I'd appreciate that.
@@ -144,14 +169,20 @@ Starfield.esm,Later,GenericFemale06,sound/voice/starfield.esm/genericfemale06/00
 Starfield.esm,Goodbye,GenericFemale06,sound/voice/starfield.esm/genericfemale06/00963667.wem,Goodbye for now.
 Starfield.esm,Goodbye,GenericFemale06,sound/voice/starfield.esm/genericfemale06/00a19b8c.wem,Goodbye.
 Starfield.esm,Bye,GenericFemale06,sound/voice/starfield.esm/genericfemale06/00a64d24.wem,Bye.
-Starfield.esm,Hold on,GenericFemale06,sound/voice/starfield.esm/genericfemale06/008c7be9.wem,"Hold on, you're trying to confuse me, aren't you?"
-Starfield.esm,Let me see,GenericFemale06,sound/voice/starfield.esm/genericfemale06/000ed928.wem,Let me think about it.
 Starfield.esm,Hey there,GenericFemale06,sound/voice/starfield.esm/genericfemale06/003a7eb8.wem,Hello.
 Starfield.esm,Hey there,GenericFemale06,sound/voice/starfield.esm/genericfemale06/00083a38.wem,Hey there.
 Starfield.esm,Hey there,GenericFemale06,sound/voice/starfield.esm/genericfemale06/00ace964.wem,Hey there.
 Starfield.esm,Hey there,GenericFemale06,sound/voice/starfield.esm/genericfemale06/00f34445.wem,Hey.
 Starfield.esm,Hey there,GenericFemale06,sound/voice/starfield.esm/genericfemale06/00dcf8dc.wem,Hey...
 Starfield.esm,Hey there,GenericFemale06,sound/voice/starfield.esm/genericfemale06/007b662a.wem,Nice to see you.
+Starfield.esm,Combat,GenericFemale06,sound/voice/starfield.esm/genericfemale06/004421da.wem,Get down!
+Starfield.esm,Combat,GenericFemale06,sound/voice/starfield.esm/genericfemale06/008fbdf2.wem,Look out!
+Starfield.esm,Combat,GenericFemale06,sound/voice/starfield.esm/genericfemale06/00205d7e.wem,Open fire!
+Starfield.esm,Combat,GenericFemale06,sound/voice/starfield.esm/genericfemale06/00b70909.wem,Open fire!
+Starfield.esm,Combat,GenericFemale06,sound/voice/starfield.esm/genericfemale06/00cb5e5e.wem,Push forward!
+Starfield.esm,Combat,GenericFemale06,sound/voice/starfield.esm/genericfemale06/006c9353.wem,We're under attack!
+Starfield.esm,Combat,GenericFemale06,sound/voice/starfield.esm/genericfemale06/00eb9fea.wem,We're under attack!
+Starfield.esm,Combat,GenericFemale06,sound/voice/starfield.esm/genericfemale06/00663cc4.wem,Weapons free!
 Starfield.esm,Thanks,GenericFemale07,sound/voice/starfield.esm/genericfemale07/00ee4a9d.wem,Thanks again!
 Starfield.esm,Thanks,GenericFemale07,sound/voice/starfield.esm/genericfemale07/006af6d7.wem,Thanks for the lift.
 Starfield.esm,Thank you,GenericFemale07,sound/voice/starfield.esm/genericfemale07/00935541.wem,Thank you...
@@ -178,14 +209,20 @@ Starfield.esm,Goodbye,GenericFemale07,sound/voice/starfield.esm/genericfemale07/
 Starfield.esm,Bye,GenericFemale07,sound/voice/starfield.esm/genericfemale07/00d649dc.wem,Bye!
 Starfield.esm,Bye,GenericFemale07,sound/voice/starfield.esm/genericfemale07/00298827.wem,Bye.
 Starfield.esm,Bye,GenericFemale07,sound/voice/starfield.esm/genericfemale07/00a64d24.wem,Bye.
-Starfield.esm,Hold on,GenericFemale07,sound/voice/starfield.esm/genericfemale07/008c7be9.wem,"Hold on, you're trying to confuse me, aren't you?"
-Starfield.esm,Let me see,GenericFemale07,sound/voice/starfield.esm/genericfemale07/000ed928.wem,Let me think about it.
 Starfield.esm,Hey there,GenericFemale07,sound/voice/starfield.esm/genericfemale07/0017ca9e.wem,Hello.
 Starfield.esm,Hey there,GenericFemale07,sound/voice/starfield.esm/genericfemale07/003a7eb8.wem,Hello.
 Starfield.esm,Hey there,GenericFemale07,sound/voice/starfield.esm/genericfemale07/00ace964.wem,Hey there.
 Starfield.esm,Hey there,GenericFemale07,sound/voice/starfield.esm/genericfemale07/00e9567a.wem,Hey!
 Starfield.esm,Hey there,GenericFemale07,sound/voice/starfield.esm/genericfemale07/00dcf8dc.wem,Hey...
 Starfield.esm,Hey there,GenericFemale07,sound/voice/starfield.esm/genericfemale07/00744c40.wem,Hi there.
+Starfield.esm,Combat,GenericFemale07,sound/voice/starfield.esm/genericfemale07/004421da.wem,Get down!
+Starfield.esm,Combat,GenericFemale07,sound/voice/starfield.esm/genericfemale07/008fbdf2.wem,Look out!
+Starfield.esm,Combat,GenericFemale07,sound/voice/starfield.esm/genericfemale07/00b70909.wem,Open fire!
+Starfield.esm,Combat,GenericFemale07,sound/voice/starfield.esm/genericfemale07/00cb5e5e.wem,Push forward!
+Starfield.esm,Combat,GenericFemale07,sound/voice/starfield.esm/genericfemale07/006c9353.wem,We're under attack!
+Starfield.esm,Combat,GenericFemale07,sound/voice/starfield.esm/genericfemale07/00eb9fea.wem,We're under attack!
+Starfield.esm,Combat,GenericFemale07,sound/voice/starfield.esm/genericfemale07/00663cc4.wem,Weapons free!
+Starfield.esm,Hit,GenericFemale07,sound/voice/starfield.esm/genericfemale07/0013c71f.wem,Ugh.
 Starfield.esm,Thanks,GenericFemale08,sound/voice/starfield.esm/genericfemale08/00107d1f.wem,Thanks again!
 Starfield.esm,Thanks,GenericFemale08,sound/voice/starfield.esm/genericfemale08/006af6d7.wem,Thanks for the lift.
 Starfield.esm,Thanks,GenericFemale08,sound/voice/starfield.esm/genericfemale08/004b2edd.wem,Thanks.
@@ -207,20 +244,23 @@ Starfield.esm,Goodbye,GenericFemale08,sound/voice/starfield.esm/genericfemale08/
 Starfield.esm,Bye,GenericFemale08,sound/voice/starfield.esm/genericfemale08/00d649dc.wem,Bye!
 Starfield.esm,Bye,GenericFemale08,sound/voice/starfield.esm/genericfemale08/00298827.wem,Bye.
 Starfield.esm,Bye,GenericFemale08,sound/voice/starfield.esm/genericfemale08/00a64d24.wem,Bye.
-Starfield.esm,Hold on,GenericFemale08,sound/voice/starfield.esm/genericfemale08/008c7be9.wem,"Hold on, you're trying to confuse me, aren't you?"
-Starfield.esm,Let me see,GenericFemale08,sound/voice/starfield.esm/genericfemale08/000ed928.wem,Let me think about it.
 Starfield.esm,Hey there,GenericFemale08,sound/voice/starfield.esm/genericfemale08/009f13af.wem,Hello!
 Starfield.esm,Hey there,GenericFemale08,sound/voice/starfield.esm/genericfemale08/003a7eb8.wem,Hello.
 Starfield.esm,Hey there,GenericFemale08,sound/voice/starfield.esm/genericfemale08/00083a38.wem,Hey there.
 Starfield.esm,Hey there,GenericFemale08,sound/voice/starfield.esm/genericfemale08/00ace964.wem,Hey there.
 Starfield.esm,Hey there,GenericFemale08,sound/voice/starfield.esm/genericfemale08/00e9567a.wem,Hey!
 Starfield.esm,Hey there,GenericFemale08,sound/voice/starfield.esm/genericfemale08/00f34445.wem,Hey.
-Starfield.esm,Hey there,GenericFemale08,sound/voice/starfield.esm/genericfemale08/00b95790.wem,Hey. Howzit?
 Starfield.esm,Hey there,GenericFemale08,sound/voice/starfield.esm/genericfemale08/00dcf8dc.wem,Hey...
 Starfield.esm,Hey there,GenericFemale08,sound/voice/starfield.esm/genericfemale08/009e790d.wem,"Hi there, friend."
 Starfield.esm,Hey there,GenericFemale08,sound/voice/starfield.esm/genericfemale08/00744c40.wem,Hi there.
 Starfield.esm,Hey there,GenericFemale08,sound/voice/starfield.esm/genericfemale08/007b662a.wem,Nice to see you.
-Starfield.esm,Got a minute,GenericFemale08,sound/voice/starfield.esm/genericfemale08/002ef7e5.wem,Got a moment to spare?
+Starfield.esm,Combat,GenericFemale08,sound/voice/starfield.esm/genericfemale08/004421da.wem,Get down!
+Starfield.esm,Combat,GenericFemale08,sound/voice/starfield.esm/genericfemale08/008fbdf2.wem,Look out!
+Starfield.esm,Combat,GenericFemale08,sound/voice/starfield.esm/genericfemale08/00b70909.wem,Open fire!
+Starfield.esm,Combat,GenericFemale08,sound/voice/starfield.esm/genericfemale08/00cb5e5e.wem,Push forward!
+Starfield.esm,Combat,GenericFemale08,sound/voice/starfield.esm/genericfemale08/006c9353.wem,We're under attack!
+Starfield.esm,Combat,GenericFemale08,sound/voice/starfield.esm/genericfemale08/00eb9fea.wem,We're under attack!
+Starfield.esm,Combat,GenericFemale08,sound/voice/starfield.esm/genericfemale08/00663cc4.wem,Weapons free!
 Starfield.esm,Thanks,GenericFemale09,sound/voice/starfield.esm/genericfemale09/00107d1f.wem,Thanks again!
 Starfield.esm,Thanks,GenericFemale09,sound/voice/starfield.esm/genericfemale09/00ee4a9d.wem,Thanks again!
 Starfield.esm,Thanks,GenericFemale09,sound/voice/starfield.esm/genericfemale09/006af6d7.wem,Thanks for the lift.
@@ -235,12 +275,18 @@ Starfield.esm,Goodbye,GenericFemale09,sound/voice/starfield.esm/genericfemale09/
 Starfield.esm,Goodbye,GenericFemale09,sound/voice/starfield.esm/genericfemale09/00086af9.wem,So long.
 Starfield.esm,Bye,GenericFemale09,sound/voice/starfield.esm/genericfemale09/00298827.wem,Bye.
 Starfield.esm,Bye,GenericFemale09,sound/voice/starfield.esm/genericfemale09/00a64d24.wem,Bye.
-Starfield.esm,Hold on,GenericFemale09,sound/voice/starfield.esm/genericfemale09/008c7be9.wem,"Hold on, you're trying to confuse me, aren't you?"
-Starfield.esm,Let me see,GenericFemale09,sound/voice/starfield.esm/genericfemale09/000ed928.wem,Let me think about it.
 Starfield.esm,Hey there,GenericFemale09,sound/voice/starfield.esm/genericfemale09/003a7eb8.wem,Hello.
 Starfield.esm,Hey there,GenericFemale09,sound/voice/starfield.esm/genericfemale09/00ace964.wem,Hey there.
 Starfield.esm,Hey there,GenericFemale09,sound/voice/starfield.esm/genericfemale09/00dcf8dc.wem,Hey...
 Starfield.esm,Hey there,GenericFemale09,sound/voice/starfield.esm/genericfemale09/00744c40.wem,Hi there.
+Starfield.esm,Combat,GenericFemale09,sound/voice/starfield.esm/genericfemale09/004421da.wem,Get down!
+Starfield.esm,Combat,GenericFemale09,sound/voice/starfield.esm/genericfemale09/008fbdf2.wem,Look out!
+Starfield.esm,Combat,GenericFemale09,sound/voice/starfield.esm/genericfemale09/00b70909.wem,Open fire!
+Starfield.esm,Combat,GenericFemale09,sound/voice/starfield.esm/genericfemale09/00cb5e5e.wem,Push forward!
+Starfield.esm,Combat,GenericFemale09,sound/voice/starfield.esm/genericfemale09/006c9353.wem,We're under attack!
+Starfield.esm,Combat,GenericFemale09,sound/voice/starfield.esm/genericfemale09/00eb9fea.wem,We're under attack!
+Starfield.esm,Combat,GenericFemale09,sound/voice/starfield.esm/genericfemale09/00663cc4.wem,Weapons free!
+Starfield.esm,Hit,GenericFemale09,sound/voice/starfield.esm/genericfemale09/0013c71f.wem,Ugh.
 Starfield.esm,Thanks,GenericFemale10,sound/voice/starfield.esm/genericfemale10/006af6d7.wem,Thanks for the lift.
 Starfield.esm,Thank you,GenericFemale10,sound/voice/starfield.esm/genericfemale10/002c234e.wem,Thank you.
 Starfield.esm,Thank you,GenericFemale10,sound/voice/starfield.esm/genericfemale10/00935541.wem,Thank you...
@@ -260,8 +306,6 @@ Starfield.esm,Goodbye,GenericFemale10,sound/voice/starfield.esm/genericfemale10/
 Starfield.esm,Goodbye,GenericFemale10,sound/voice/starfield.esm/genericfemale10/00fbe891.wem,So long.
 Starfield.esm,Bye,GenericFemale10,sound/voice/starfield.esm/genericfemale10/0044ddb4.wem,Bye bye.
 Starfield.esm,Bye,GenericFemale10,sound/voice/starfield.esm/genericfemale10/00a64d24.wem,Bye.
-Starfield.esm,Hold on,GenericFemale10,sound/voice/starfield.esm/genericfemale10/008c7be9.wem,"Hold on, you're trying to confuse me, aren't you?"
-Starfield.esm,Let me see,GenericFemale10,sound/voice/starfield.esm/genericfemale10/000ed928.wem,Let me think about it.
 Starfield.esm,Hey there,GenericFemale10,sound/voice/starfield.esm/genericfemale10/009074ca.wem,Hello!
 Starfield.esm,Hey there,GenericFemale10,sound/voice/starfield.esm/genericfemale10/003a7eb8.wem,Hello.
 Starfield.esm,Hey there,GenericFemale10,sound/voice/starfield.esm/genericfemale10/002cde89.wem,Hey there.
@@ -269,6 +313,13 @@ Starfield.esm,Hey there,GenericFemale10,sound/voice/starfield.esm/genericfemale1
 Starfield.esm,Hey there,GenericFemale10,sound/voice/starfield.esm/genericfemale10/00dcf8dc.wem,Hey...
 Starfield.esm,Hey there,GenericFemale10,sound/voice/starfield.esm/genericfemale10/00f49e1a.wem,Hi there!
 Starfield.esm,Hey there,GenericFemale10,sound/voice/starfield.esm/genericfemale10/004713e3.wem,Nice to see you again!
+Starfield.esm,Combat,GenericFemale10,sound/voice/starfield.esm/genericfemale10/004421da.wem,Get down!
+Starfield.esm,Combat,GenericFemale10,sound/voice/starfield.esm/genericfemale10/008fbdf2.wem,Look out!
+Starfield.esm,Combat,GenericFemale10,sound/voice/starfield.esm/genericfemale10/00b70909.wem,Open fire!
+Starfield.esm,Combat,GenericFemale10,sound/voice/starfield.esm/genericfemale10/00cb5e5e.wem,Push forward!
+Starfield.esm,Combat,GenericFemale10,sound/voice/starfield.esm/genericfemale10/006c9353.wem,We're under attack!
+Starfield.esm,Combat,GenericFemale10,sound/voice/starfield.esm/genericfemale10/00eb9fea.wem,We're under attack!
+Starfield.esm,Combat,GenericFemale10,sound/voice/starfield.esm/genericfemale10/00663cc4.wem,Weapons free!
 Starfield.esm,Thanks,GenericFemaleEvenToned,sound/voice/starfield.esm/genericfemaleeventoned/006af6d7.wem,Thanks for the lift.
 Starfield.esm,Thank you,GenericFemaleEvenToned,sound/voice/starfield.esm/genericfemaleeventoned/00935541.wem,Thank you...
 Starfield.esm,Appreciate it,GenericFemaleEvenToned,sound/voice/starfield.esm/genericfemaleeventoned/00c9c1b8.wem,I'd appreciate that.
@@ -292,11 +343,7 @@ Starfield.esm,Goodbye,GenericFemaleEvenToned,sound/voice/starfield.esm/genericfe
 Starfield.esm,Bye,GenericFemaleEvenToned,sound/voice/starfield.esm/genericfemaleeventoned/00d649dc.wem,Bye!
 Starfield.esm,Bye,GenericFemaleEvenToned,sound/voice/starfield.esm/genericfemaleeventoned/00298827.wem,Bye.
 Starfield.esm,Bye,GenericFemaleEvenToned,sound/voice/starfield.esm/genericfemaleeventoned/00a64d24.wem,Bye.
-Starfield.esm,Hold on,GenericFemaleEvenToned,sound/voice/starfield.esm/genericfemaleeventoned/008c7be9.wem,"Hold on, you're trying to confuse me, aren't you?"
-Starfield.esm,Just a second,GenericFemaleEvenToned,sound/voice/starfield.esm/genericfemaleeventoned/0091a33f.wem,"Give me a second to think, will you?"
 Starfield.esm,Just a second,GenericFemaleEvenToned,sound/voice/starfield.esm/genericfemaleeventoned/00f0e821.wem,"Just a sec, let's take a look..."
-Starfield.esm,Wait a minute,GenericFemaleEvenToned,sound/voice/starfield.esm/genericfemaleeventoned/00302df2.wem,Wait a minute...I think I know that voice.
-Starfield.esm,Let me see,GenericFemaleEvenToned,sound/voice/starfield.esm/genericfemaleeventoned/000ed928.wem,Let me think about it.
 Starfield.esm,Hey there,GenericFemaleEvenToned,sound/voice/starfield.esm/genericfemaleeventoned/0017ca9e.wem,Hello.
 Starfield.esm,Hey there,GenericFemaleEvenToned,sound/voice/starfield.esm/genericfemaleeventoned/003a7eb8.wem,Hello.
 Starfield.esm,Hey there,GenericFemaleEvenToned,sound/voice/starfield.esm/genericfemaleeventoned/00f1e591.wem,Hello.
@@ -307,6 +354,14 @@ Starfield.esm,Hey there,GenericFemaleEvenToned,sound/voice/starfield.esm/generic
 Starfield.esm,Hey there,GenericFemaleEvenToned,sound/voice/starfield.esm/genericfemaleeventoned/00dcf8dc.wem,Hey...
 Starfield.esm,Hey there,GenericFemaleEvenToned,sound/voice/starfield.esm/genericfemaleeventoned/00744c40.wem,Hi there.
 Starfield.esm,Hey there,GenericFemaleEvenToned,sound/voice/starfield.esm/genericfemaleeventoned/002aa92e.wem,Hi.
+Starfield.esm,Combat,GenericFemaleEvenToned,sound/voice/starfield.esm/genericfemaleeventoned/004421da.wem,Get down!
+Starfield.esm,Combat,GenericFemaleEvenToned,sound/voice/starfield.esm/genericfemaleeventoned/008fbdf2.wem,Look out!
+Starfield.esm,Combat,GenericFemaleEvenToned,sound/voice/starfield.esm/genericfemaleeventoned/00205d7e.wem,Open fire!
+Starfield.esm,Combat,GenericFemaleEvenToned,sound/voice/starfield.esm/genericfemaleeventoned/00b70909.wem,Open fire!
+Starfield.esm,Combat,GenericFemaleEvenToned,sound/voice/starfield.esm/genericfemaleeventoned/00cb5e5e.wem,Push forward!
+Starfield.esm,Combat,GenericFemaleEvenToned,sound/voice/starfield.esm/genericfemaleeventoned/006c9353.wem,We're under attack!
+Starfield.esm,Combat,GenericFemaleEvenToned,sound/voice/starfield.esm/genericfemaleeventoned/00eb9fea.wem,We're under attack!
+Starfield.esm,Combat,GenericFemaleEvenToned,sound/voice/starfield.esm/genericfemaleeventoned/00663cc4.wem,Weapons free!
 Starfield.esm,Thank you,GenericFemaleOld,sound/voice/starfield.esm/genericfemaleold/00935541.wem,Thank you...
 Starfield.esm,Appreciate it,GenericFemaleOld,sound/voice/starfield.esm/genericfemaleold/00c9c1b8.wem,I'd appreciate that.
 Starfield.esm,See you,GenericFemaleOld,sound/voice/starfield.esm/genericfemaleold/0071f543.wem,See you around.
@@ -322,11 +377,16 @@ Starfield.esm,Goodbye,GenericFemaleOld,sound/voice/starfield.esm/genericfemaleol
 Starfield.esm,Bye,GenericFemaleOld,sound/voice/starfield.esm/genericfemaleold/00d649dc.wem,Bye!
 Starfield.esm,Bye,GenericFemaleOld,sound/voice/starfield.esm/genericfemaleold/00298827.wem,Bye.
 Starfield.esm,Bye,GenericFemaleOld,sound/voice/starfield.esm/genericfemaleold/00a64d24.wem,Bye.
-Starfield.esm,Hold on,GenericFemaleOld,sound/voice/starfield.esm/genericfemaleold/008c7be9.wem,"Hold on, you're trying to confuse me, aren't you?"
-Starfield.esm,Let me see,GenericFemaleOld,sound/voice/starfield.esm/genericfemaleold/000ed928.wem,Let me think about it.
 Starfield.esm,Hey there,GenericFemaleOld,sound/voice/starfield.esm/genericfemaleold/00e9567a.wem,Hey!
 Starfield.esm,Hey there,GenericFemaleOld,sound/voice/starfield.esm/genericfemaleold/00dcf8dc.wem,Hey...
 Starfield.esm,Hey there,GenericFemaleOld,sound/voice/starfield.esm/genericfemaleold/00744c40.wem,Hi there.
+Starfield.esm,Combat,GenericFemaleOld,sound/voice/starfield.esm/genericfemaleold/004421da.wem,Get down!
+Starfield.esm,Combat,GenericFemaleOld,sound/voice/starfield.esm/genericfemaleold/008fbdf2.wem,Look out!
+Starfield.esm,Combat,GenericFemaleOld,sound/voice/starfield.esm/genericfemaleold/00b70909.wem,Open fire!
+Starfield.esm,Combat,GenericFemaleOld,sound/voice/starfield.esm/genericfemaleold/00cb5e5e.wem,Push forward!
+Starfield.esm,Combat,GenericFemaleOld,sound/voice/starfield.esm/genericfemaleold/006c9353.wem,We're under attack!
+Starfield.esm,Combat,GenericFemaleOld,sound/voice/starfield.esm/genericfemaleold/00eb9fea.wem,We're under attack!
+Starfield.esm,Combat,GenericFemaleOld,sound/voice/starfield.esm/genericfemaleold/00663cc4.wem,Weapons free!
 Starfield.esm,Thanks,GenericFemaleRough,sound/voice/starfield.esm/genericfemalerough/006af6d7.wem,Thanks for the lift.
 Starfield.esm,Thank you,GenericFemaleRough,sound/voice/starfield.esm/genericfemalerough/00935541.wem,Thank you...
 Starfield.esm,Appreciate it,GenericFemaleRough,sound/voice/starfield.esm/genericfemalerough/00c9c1b8.wem,I'd appreciate that.
@@ -344,13 +404,20 @@ Starfield.esm,Bye,GenericFemaleRough,sound/voice/starfield.esm/genericfemaleroug
 Starfield.esm,Bye,GenericFemaleRough,sound/voice/starfield.esm/genericfemalerough/008aba99.wem,Bye-bye!
 Starfield.esm,Bye,GenericFemaleRough,sound/voice/starfield.esm/genericfemalerough/00a64d24.wem,Bye.
 Starfield.esm,All set,GenericFemaleRough,sound/voice/starfield.esm/genericfemalerough/00ec0705.wem,Then you're all set!
-Starfield.esm,Hold on,GenericFemaleRough,sound/voice/starfield.esm/genericfemalerough/008c7be9.wem,"Hold on, you're trying to confuse me, aren't you?"
-Starfield.esm,Let me see,GenericFemaleRough,sound/voice/starfield.esm/genericfemalerough/000ed928.wem,Let me think about it.
 Starfield.esm,Hey there,GenericFemaleRough,sound/voice/starfield.esm/genericfemalerough/003a7eb8.wem,Hello.
 Starfield.esm,Hey there,GenericFemaleRough,sound/voice/starfield.esm/genericfemalerough/00387dc1.wem,Hey there.
 Starfield.esm,Hey there,GenericFemaleRough,sound/voice/starfield.esm/genericfemalerough/0071b406.wem,Hey there.
 Starfield.esm,Hey there,GenericFemaleRough,sound/voice/starfield.esm/genericfemalerough/00ace964.wem,Hey there.
 Starfield.esm,Hey there,GenericFemaleRough,sound/voice/starfield.esm/genericfemalerough/00dcf8dc.wem,Hey...
+Starfield.esm,Combat,GenericFemaleRough,sound/voice/starfield.esm/genericfemalerough/004421da.wem,Get down!
+Starfield.esm,Combat,GenericFemaleRough,sound/voice/starfield.esm/genericfemalerough/008fbdf2.wem,Look out!
+Starfield.esm,Combat,GenericFemaleRough,sound/voice/starfield.esm/genericfemalerough/00205d7e.wem,Open fire!
+Starfield.esm,Combat,GenericFemaleRough,sound/voice/starfield.esm/genericfemalerough/00b70909.wem,Open fire!
+Starfield.esm,Combat,GenericFemaleRough,sound/voice/starfield.esm/genericfemalerough/00cb5e5e.wem,Push forward!
+Starfield.esm,Combat,GenericFemaleRough,sound/voice/starfield.esm/genericfemalerough/006c9353.wem,We're under attack!
+Starfield.esm,Combat,GenericFemaleRough,sound/voice/starfield.esm/genericfemalerough/00eb9fea.wem,We're under attack!
+Starfield.esm,Combat,GenericFemaleRough,sound/voice/starfield.esm/genericfemalerough/00663cc4.wem,Weapons free!
+Starfield.esm,Hit,GenericFemaleRough,sound/voice/starfield.esm/genericfemalerough/00f04515.wem,Ugh.
 Starfield.esm,Thank you,GenericFemaleYoungAdult,sound/voice/starfield.esm/genericfemaleyoungadult/00935541.wem,Thank you...
 Starfield.esm,Appreciate it,GenericFemaleYoungAdult,sound/voice/starfield.esm/genericfemaleyoungadult/00c9c1b8.wem,I'd appreciate that.
 Starfield.esm,See you,GenericFemaleYoungAdult,sound/voice/starfield.esm/genericfemaleyoungadult/0016623b.wem,See you later.
@@ -361,10 +428,16 @@ Starfield.esm,Take care,GenericFemaleYoungAdult,sound/voice/starfield.esm/generi
 Starfield.esm,Later,GenericFemaleYoungAdult,sound/voice/starfield.esm/genericfemaleyoungadult/00c74dd5.wem,Later.
 Starfield.esm,Goodbye,GenericFemaleYoungAdult,sound/voice/starfield.esm/genericfemaleyoungadult/00a19b8c.wem,Goodbye.
 Starfield.esm,Bye,GenericFemaleYoungAdult,sound/voice/starfield.esm/genericfemaleyoungadult/00a64d24.wem,Bye.
-Starfield.esm,Hold on,GenericFemaleYoungAdult,sound/voice/starfield.esm/genericfemaleyoungadult/008c7be9.wem,"Hold on, you're trying to confuse me, aren't you?"
-Starfield.esm,Let me see,GenericFemaleYoungAdult,sound/voice/starfield.esm/genericfemaleyoungadult/000ed928.wem,Let me think about it.
 Starfield.esm,Hey there,GenericFemaleYoungAdult,sound/voice/starfield.esm/genericfemaleyoungadult/003a7eb8.wem,Hello.
 Starfield.esm,Hey there,GenericFemaleYoungAdult,sound/voice/starfield.esm/genericfemaleyoungadult/00dcf8dc.wem,Hey...
+Starfield.esm,Combat,GenericFemaleYoungAdult,sound/voice/starfield.esm/genericfemaleyoungadult/004421da.wem,Get down!
+Starfield.esm,Combat,GenericFemaleYoungAdult,sound/voice/starfield.esm/genericfemaleyoungadult/008fbdf2.wem,Look out!
+Starfield.esm,Combat,GenericFemaleYoungAdult,sound/voice/starfield.esm/genericfemaleyoungadult/00b70909.wem,Open fire!
+Starfield.esm,Combat,GenericFemaleYoungAdult,sound/voice/starfield.esm/genericfemaleyoungadult/00cb5e5e.wem,Push forward!
+Starfield.esm,Combat,GenericFemaleYoungAdult,sound/voice/starfield.esm/genericfemaleyoungadult/004aca9e.wem,Taking fire!
+Starfield.esm,Combat,GenericFemaleYoungAdult,sound/voice/starfield.esm/genericfemaleyoungadult/006c9353.wem,We're under attack!
+Starfield.esm,Combat,GenericFemaleYoungAdult,sound/voice/starfield.esm/genericfemaleyoungadult/00eb9fea.wem,We're under attack!
+Starfield.esm,Combat,GenericFemaleYoungAdult,sound/voice/starfield.esm/genericfemaleyoungadult/00663cc4.wem,Weapons free!
 Starfield.esm,Thanks,GenericMale01,sound/voice/starfield.esm/genericmale01/006af6d7.wem,Thanks for the lift.
 Starfield.esm,Thank you,GenericMale01,sound/voice/starfield.esm/genericmale01/00935541.wem,Thank you...
 Starfield.esm,Appreciate it,GenericMale01,sound/voice/starfield.esm/genericmale01/00c9c1b8.wem,I'd appreciate that.
@@ -376,13 +449,17 @@ Starfield.esm,Goodbye,GenericMale01,sound/voice/starfield.esm/genericmale01/0096
 Starfield.esm,Goodbye,GenericMale01,sound/voice/starfield.esm/genericmale01/00a19b8c.wem,Goodbye.
 Starfield.esm,Goodbye,GenericMale01,sound/voice/starfield.esm/genericmale01/00086af9.wem,So long.
 Starfield.esm,Bye,GenericMale01,sound/voice/starfield.esm/genericmale01/00a64d24.wem,Bye.
-Starfield.esm,Hold on,GenericMale01,sound/voice/starfield.esm/genericmale01/008c7be9.wem,"Hold on, you're trying to confuse me, aren't you?"
-Starfield.esm,Let me see,GenericMale01,sound/voice/starfield.esm/genericmale01/000ed928.wem,Let me think about it.
-Starfield.esm,Let me see,GenericMale01,sound/voice/starfield.esm/genericmale01/0097a782.wem,Let me think about this.
 Starfield.esm,Hey there,GenericMale01,sound/voice/starfield.esm/genericmale01/003a7eb8.wem,Hello.
 Starfield.esm,Hey there,GenericMale01,sound/voice/starfield.esm/genericmale01/00ace964.wem,Hey there.
 Starfield.esm,Hey there,GenericMale01,sound/voice/starfield.esm/genericmale01/00dcf8dc.wem,Hey...
-Starfield.esm,Got a minute,GenericMale01,sound/voice/starfield.esm/genericmale01/009af9f4.wem,Can I have a moment of your time?
+Starfield.esm,Combat,GenericMale01,sound/voice/starfield.esm/genericmale01/004421da.wem,Get down!
+Starfield.esm,Combat,GenericMale01,sound/voice/starfield.esm/genericmale01/008fbdf2.wem,Look out!
+Starfield.esm,Combat,GenericMale01,sound/voice/starfield.esm/genericmale01/00205d7e.wem,Open fire!
+Starfield.esm,Combat,GenericMale01,sound/voice/starfield.esm/genericmale01/00b70909.wem,Open fire!
+Starfield.esm,Combat,GenericMale01,sound/voice/starfield.esm/genericmale01/00cb5e5e.wem,Push forward!
+Starfield.esm,Combat,GenericMale01,sound/voice/starfield.esm/genericmale01/006c9353.wem,We're under attack!
+Starfield.esm,Combat,GenericMale01,sound/voice/starfield.esm/genericmale01/00eb9fea.wem,We're under attack!
+Starfield.esm,Combat,GenericMale01,sound/voice/starfield.esm/genericmale01/00663cc4.wem,Weapons free!
 Starfield.esm,Thanks,GenericMale02,sound/voice/starfield.esm/genericmale02/006af6d7.wem,Thanks for the lift.
 Starfield.esm,Thank you,GenericMale02,sound/voice/starfield.esm/genericmale02/00935541.wem,Thank you...
 Starfield.esm,Appreciate it,GenericMale02,sound/voice/starfield.esm/genericmale02/00c9c1b8.wem,I'd appreciate that.
@@ -393,9 +470,7 @@ Starfield.esm,Goodbye,GenericMale02,sound/voice/starfield.esm/genericmale02/0096
 Starfield.esm,Goodbye,GenericMale02,sound/voice/starfield.esm/genericmale02/0078eb06.wem,Goodbye!
 Starfield.esm,Goodbye,GenericMale02,sound/voice/starfield.esm/genericmale02/00a19b8c.wem,Goodbye.
 Starfield.esm,Bye,GenericMale02,sound/voice/starfield.esm/genericmale02/00a64d24.wem,Bye.
-Starfield.esm,Hold on,GenericMale02,sound/voice/starfield.esm/genericmale02/008c7be9.wem,"Hold on, you're trying to confuse me, aren't you?"
 Starfield.esm,Just a second,GenericMale02,sound/voice/starfield.esm/genericmale02/001a397a.wem,Just give me a minute.
-Starfield.esm,Let me see,GenericMale02,sound/voice/starfield.esm/genericmale02/000ed928.wem,Let me think about it.
 Starfield.esm,Hey there,GenericMale02,sound/voice/starfield.esm/genericmale02/009074ca.wem,Hello!
 Starfield.esm,Hey there,GenericMale02,sound/voice/starfield.esm/genericmale02/0017ca9e.wem,Hello.
 Starfield.esm,Hey there,GenericMale02,sound/voice/starfield.esm/genericmale02/003a7eb8.wem,Hello.
@@ -404,6 +479,13 @@ Starfield.esm,Hey there,GenericMale02,sound/voice/starfield.esm/genericmale02/00
 Starfield.esm,Hey there,GenericMale02,sound/voice/starfield.esm/genericmale02/00ace964.wem,Hey there.
 Starfield.esm,Hey there,GenericMale02,sound/voice/starfield.esm/genericmale02/00f34445.wem,Hey.
 Starfield.esm,Hey there,GenericMale02,sound/voice/starfield.esm/genericmale02/00dcf8dc.wem,Hey...
+Starfield.esm,Combat,GenericMale02,sound/voice/starfield.esm/genericmale02/004421da.wem,Get down!
+Starfield.esm,Combat,GenericMale02,sound/voice/starfield.esm/genericmale02/008fbdf2.wem,Look out!
+Starfield.esm,Combat,GenericMale02,sound/voice/starfield.esm/genericmale02/00b70909.wem,Open fire!
+Starfield.esm,Combat,GenericMale02,sound/voice/starfield.esm/genericmale02/00cb5e5e.wem,Push forward!
+Starfield.esm,Combat,GenericMale02,sound/voice/starfield.esm/genericmale02/006c9353.wem,We're under attack!
+Starfield.esm,Combat,GenericMale02,sound/voice/starfield.esm/genericmale02/00eb9fea.wem,We're under attack!
+Starfield.esm,Combat,GenericMale02,sound/voice/starfield.esm/genericmale02/00663cc4.wem,Weapons free!
 Starfield.esm,Thanks,GenericMale03,sound/voice/starfield.esm/genericmale03/00107d1f.wem,Thanks again!
 Starfield.esm,Thanks,GenericMale03,sound/voice/starfield.esm/genericmale03/00ee4a9d.wem,Thanks again!
 Starfield.esm,Thanks,GenericMale03,sound/voice/starfield.esm/genericmale03/006af6d7.wem,Thanks for the lift.
@@ -423,8 +505,6 @@ Starfield.esm,Goodbye,GenericMale03,sound/voice/starfield.esm/genericmale03/00fa
 Starfield.esm,Bye,GenericMale03,sound/voice/starfield.esm/genericmale03/008aba99.wem,Bye-bye!
 Starfield.esm,Bye,GenericMale03,sound/voice/starfield.esm/genericmale03/00298827.wem,Bye.
 Starfield.esm,Bye,GenericMale03,sound/voice/starfield.esm/genericmale03/00a64d24.wem,Bye.
-Starfield.esm,Hold on,GenericMale03,sound/voice/starfield.esm/genericmale03/008c7be9.wem,"Hold on, you're trying to confuse me, aren't you?"
-Starfield.esm,Let me see,GenericMale03,sound/voice/starfield.esm/genericmale03/000ed928.wem,Let me think about it.
 Starfield.esm,Hey there,GenericMale03,sound/voice/starfield.esm/genericmale03/0017ca9e.wem,Hello.
 Starfield.esm,Hey there,GenericMale03,sound/voice/starfield.esm/genericmale03/003a7eb8.wem,Hello.
 Starfield.esm,Hey there,GenericMale03,sound/voice/starfield.esm/genericmale03/00083a38.wem,Hey there.
@@ -435,6 +515,15 @@ Starfield.esm,Hey there,GenericMale03,sound/voice/starfield.esm/genericmale03/00
 Starfield.esm,Hey there,GenericMale03,sound/voice/starfield.esm/genericmale03/00dcf8dc.wem,Hey...
 Starfield.esm,Hey there,GenericMale03,sound/voice/starfield.esm/genericmale03/00744c40.wem,Hi there.
 Starfield.esm,Hey there,GenericMale03,sound/voice/starfield.esm/genericmale03/007b662a.wem,Nice to see you.
+Starfield.esm,Combat,GenericMale03,sound/voice/starfield.esm/genericmale03/004421da.wem,Get down!
+Starfield.esm,Combat,GenericMale03,sound/voice/starfield.esm/genericmale03/008fbdf2.wem,Look out!
+Starfield.esm,Combat,GenericMale03,sound/voice/starfield.esm/genericmale03/00205d7e.wem,Open fire!
+Starfield.esm,Combat,GenericMale03,sound/voice/starfield.esm/genericmale03/00b70909.wem,Open fire!
+Starfield.esm,Combat,GenericMale03,sound/voice/starfield.esm/genericmale03/00cb5e5e.wem,Push forward!
+Starfield.esm,Combat,GenericMale03,sound/voice/starfield.esm/genericmale03/006c9353.wem,We're under attack!
+Starfield.esm,Combat,GenericMale03,sound/voice/starfield.esm/genericmale03/00eb9fea.wem,We're under attack!
+Starfield.esm,Combat,GenericMale03,sound/voice/starfield.esm/genericmale03/00663cc4.wem,Weapons free!
+Starfield.esm,Hit,GenericMale03,sound/voice/starfield.esm/genericmale03/0013c71f.wem,Ugh.
 Starfield.esm,Thanks,GenericMale04,sound/voice/starfield.esm/genericmale04/00107d1f.wem,Thanks again!
 Starfield.esm,Thanks,GenericMale04,sound/voice/starfield.esm/genericmale04/00ee4a9d.wem,Thanks again!
 Starfield.esm,Thanks,GenericMale04,sound/voice/starfield.esm/genericmale04/006af6d7.wem,Thanks for the lift.
@@ -453,15 +542,20 @@ Starfield.esm,Goodbye,GenericMale04,sound/voice/starfield.esm/genericmale04/0071
 Starfield.esm,Bye,GenericMale04,sound/voice/starfield.esm/genericmale04/008aba99.wem,Bye-bye!
 Starfield.esm,Bye,GenericMale04,sound/voice/starfield.esm/genericmale04/00298827.wem,Bye.
 Starfield.esm,Bye,GenericMale04,sound/voice/starfield.esm/genericmale04/00a64d24.wem,Bye.
-Starfield.esm,Hold on,GenericMale04,sound/voice/starfield.esm/genericmale04/008c7be9.wem,"Hold on, you're trying to confuse me, aren't you?"
-Starfield.esm,Hold on,GenericMale04,sound/voice/starfield.esm/genericmale04/00e5824c.wem,Hold on. I'm trying to figure out how we can work this.
-Starfield.esm,Let me see,GenericMale04,sound/voice/starfield.esm/genericmale04/000ed928.wem,Let me think about it.
 Starfield.esm,Hey there,GenericMale04,sound/voice/starfield.esm/genericmale04/003a7eb8.wem,Hello.
 Starfield.esm,Hey there,GenericMale04,sound/voice/starfield.esm/genericmale04/00387dc1.wem,Hey there.
 Starfield.esm,Hey there,GenericMale04,sound/voice/starfield.esm/genericmale04/0071b406.wem,Hey there.
 Starfield.esm,Hey there,GenericMale04,sound/voice/starfield.esm/genericmale04/00ace964.wem,Hey there.
 Starfield.esm,Hey there,GenericMale04,sound/voice/starfield.esm/genericmale04/00dcf8dc.wem,Hey...
 Starfield.esm,Hey there,GenericMale04,sound/voice/starfield.esm/genericmale04/00744c40.wem,Hi there.
+Starfield.esm,Combat,GenericMale04,sound/voice/starfield.esm/genericmale04/004421da.wem,Get down!
+Starfield.esm,Combat,GenericMale04,sound/voice/starfield.esm/genericmale04/008fbdf2.wem,Look out!
+Starfield.esm,Combat,GenericMale04,sound/voice/starfield.esm/genericmale04/00b70909.wem,Open fire!
+Starfield.esm,Combat,GenericMale04,sound/voice/starfield.esm/genericmale04/00cb5e5e.wem,Push forward!
+Starfield.esm,Combat,GenericMale04,sound/voice/starfield.esm/genericmale04/006c9353.wem,We're under attack!
+Starfield.esm,Combat,GenericMale04,sound/voice/starfield.esm/genericmale04/00eb9fea.wem,We're under attack!
+Starfield.esm,Combat,GenericMale04,sound/voice/starfield.esm/genericmale04/00663cc4.wem,Weapons free!
+Starfield.esm,Hit,GenericMale04,sound/voice/starfield.esm/genericmale04/0013c71f.wem,Ugh.
 Starfield.esm,Thanks,GenericMale05,sound/voice/starfield.esm/genericmale05/006af6d7.wem,Thanks for the lift.
 Starfield.esm,Thank you,GenericMale05,sound/voice/starfield.esm/genericmale05/00935541.wem,Thank you...
 Starfield.esm,Appreciate it,GenericMale05,sound/voice/starfield.esm/genericmale05/00c9c1b8.wem,I'd appreciate that.
@@ -472,12 +566,17 @@ Starfield.esm,Goodbye,GenericMale05,sound/voice/starfield.esm/genericmale05/0096
 Starfield.esm,Goodbye,GenericMale05,sound/voice/starfield.esm/genericmale05/00a19b8c.wem,Goodbye.
 Starfield.esm,Goodbye,GenericMale05,sound/voice/starfield.esm/genericmale05/00086af9.wem,So long.
 Starfield.esm,Bye,GenericMale05,sound/voice/starfield.esm/genericmale05/00a64d24.wem,Bye.
-Starfield.esm,Hold on,GenericMale05,sound/voice/starfield.esm/genericmale05/008c7be9.wem,"Hold on, you're trying to confuse me, aren't you?"
-Starfield.esm,Let me see,GenericMale05,sound/voice/starfield.esm/genericmale05/000ed928.wem,Let me think about it.
 Starfield.esm,Hey there,GenericMale05,sound/voice/starfield.esm/genericmale05/003a7eb8.wem,Hello.
 Starfield.esm,Hey there,GenericMale05,sound/voice/starfield.esm/genericmale05/00ace964.wem,Hey there.
 Starfield.esm,Hey there,GenericMale05,sound/voice/starfield.esm/genericmale05/00dcf8dc.wem,Hey...
 Starfield.esm,Hey there,GenericMale05,sound/voice/starfield.esm/genericmale05/007b662a.wem,Nice to see you.
+Starfield.esm,Combat,GenericMale05,sound/voice/starfield.esm/genericmale05/004421da.wem,Get down!
+Starfield.esm,Combat,GenericMale05,sound/voice/starfield.esm/genericmale05/008fbdf2.wem,Look out!
+Starfield.esm,Combat,GenericMale05,sound/voice/starfield.esm/genericmale05/00b70909.wem,Open fire!
+Starfield.esm,Combat,GenericMale05,sound/voice/starfield.esm/genericmale05/00cb5e5e.wem,Push forward!
+Starfield.esm,Combat,GenericMale05,sound/voice/starfield.esm/genericmale05/006c9353.wem,We're under attack!
+Starfield.esm,Combat,GenericMale05,sound/voice/starfield.esm/genericmale05/00eb9fea.wem,We're under attack!
+Starfield.esm,Combat,GenericMale05,sound/voice/starfield.esm/genericmale05/00663cc4.wem,Weapons free!
 Starfield.esm,Thanks,GenericMale06,sound/voice/starfield.esm/genericmale06/00107d1f.wem,Thanks again!
 Starfield.esm,Thanks,GenericMale06,sound/voice/starfield.esm/genericmale06/00ee4a9d.wem,Thanks again!
 Starfield.esm,Thanks,GenericMale06,sound/voice/starfield.esm/genericmale06/008b1294.wem,Thanks for having my back.
@@ -502,8 +601,6 @@ Starfield.esm,Goodbye,GenericMale06,sound/voice/starfield.esm/genericmale06/00a1
 Starfield.esm,Bye,GenericMale06,sound/voice/starfield.esm/genericmale06/00d649dc.wem,Bye!
 Starfield.esm,Bye,GenericMale06,sound/voice/starfield.esm/genericmale06/00298827.wem,Bye.
 Starfield.esm,Bye,GenericMale06,sound/voice/starfield.esm/genericmale06/00a64d24.wem,Bye.
-Starfield.esm,Hold on,GenericMale06,sound/voice/starfield.esm/genericmale06/008c7be9.wem,"Hold on, you're trying to confuse me, aren't you?"
-Starfield.esm,Let me see,GenericMale06,sound/voice/starfield.esm/genericmale06/000ed928.wem,Let me think about it.
 Starfield.esm,Hey there,GenericMale06,sound/voice/starfield.esm/genericmale06/003a7eb8.wem,Hello.
 Starfield.esm,Hey there,GenericMale06,sound/voice/starfield.esm/genericmale06/00083a38.wem,Hey there.
 Starfield.esm,Hey there,GenericMale06,sound/voice/starfield.esm/genericmale06/00ace964.wem,Hey there.
@@ -513,6 +610,14 @@ Starfield.esm,Hey there,GenericMale06,sound/voice/starfield.esm/genericmale06/00
 Starfield.esm,Hey there,GenericMale06,sound/voice/starfield.esm/genericmale06/00f34445.wem,Hey.
 Starfield.esm,Hey there,GenericMale06,sound/voice/starfield.esm/genericmale06/00dcf8dc.wem,Hey...
 Starfield.esm,Hey there,GenericMale06,sound/voice/starfield.esm/genericmale06/00744c40.wem,Hi there.
+Starfield.esm,Combat,GenericMale06,sound/voice/starfield.esm/genericmale06/004421da.wem,Get down!
+Starfield.esm,Combat,GenericMale06,sound/voice/starfield.esm/genericmale06/008fbdf2.wem,Look out!
+Starfield.esm,Combat,GenericMale06,sound/voice/starfield.esm/genericmale06/00b70909.wem,Open fire!
+Starfield.esm,Combat,GenericMale06,sound/voice/starfield.esm/genericmale06/00cb5e5e.wem,Push forward!
+Starfield.esm,Combat,GenericMale06,sound/voice/starfield.esm/genericmale06/006c9353.wem,We're under attack!
+Starfield.esm,Combat,GenericMale06,sound/voice/starfield.esm/genericmale06/00eb9fea.wem,We're under attack!
+Starfield.esm,Combat,GenericMale06,sound/voice/starfield.esm/genericmale06/00663cc4.wem,Weapons free!
+Starfield.esm,Hit,GenericMale06,sound/voice/starfield.esm/genericmale06/0013c71f.wem,Ugh.
 Starfield.esm,Thanks,GenericMale07,sound/voice/starfield.esm/genericmale07/006af6d7.wem,Thanks for the lift.
 Starfield.esm,Thank you,GenericMale07,sound/voice/starfield.esm/genericmale07/00935541.wem,Thank you...
 Starfield.esm,Appreciate it,GenericMale07,sound/voice/starfield.esm/genericmale07/00c9c1b8.wem,I'd appreciate that.
@@ -530,13 +635,19 @@ Starfield.esm,Goodbye,GenericMale07,sound/voice/starfield.esm/genericmale07/0008
 Starfield.esm,Goodbye,GenericMale07,sound/voice/starfield.esm/genericmale07/0071bd80.wem,So long.
 Starfield.esm,Bye,GenericMale07,sound/voice/starfield.esm/genericmale07/0044ddb4.wem,Bye bye.
 Starfield.esm,Bye,GenericMale07,sound/voice/starfield.esm/genericmale07/00a64d24.wem,Bye.
-Starfield.esm,Hold on,GenericMale07,sound/voice/starfield.esm/genericmale07/008c7be9.wem,"Hold on, you're trying to confuse me, aren't you?"
-Starfield.esm,Let me see,GenericMale07,sound/voice/starfield.esm/genericmale07/000ed928.wem,Let me think about it.
 Starfield.esm,Hey there,GenericMale07,sound/voice/starfield.esm/genericmale07/003a7eb8.wem,Hello.
 Starfield.esm,Hey there,GenericMale07,sound/voice/starfield.esm/genericmale07/00387dc1.wem,Hey there.
 Starfield.esm,Hey there,GenericMale07,sound/voice/starfield.esm/genericmale07/00ace964.wem,Hey there.
 Starfield.esm,Hey there,GenericMale07,sound/voice/starfield.esm/genericmale07/00dcf8dc.wem,Hey...
 Starfield.esm,Hey there,GenericMale07,sound/voice/starfield.esm/genericmale07/007b662a.wem,Nice to see you.
+Starfield.esm,Combat,GenericMale07,sound/voice/starfield.esm/genericmale07/004421da.wem,Get down!
+Starfield.esm,Combat,GenericMale07,sound/voice/starfield.esm/genericmale07/008fbdf2.wem,Look out!
+Starfield.esm,Combat,GenericMale07,sound/voice/starfield.esm/genericmale07/00205d7e.wem,Open fire!
+Starfield.esm,Combat,GenericMale07,sound/voice/starfield.esm/genericmale07/00b70909.wem,Open fire!
+Starfield.esm,Combat,GenericMale07,sound/voice/starfield.esm/genericmale07/00cb5e5e.wem,Push forward!
+Starfield.esm,Combat,GenericMale07,sound/voice/starfield.esm/genericmale07/006c9353.wem,We're under attack!
+Starfield.esm,Combat,GenericMale07,sound/voice/starfield.esm/genericmale07/00eb9fea.wem,We're under attack!
+Starfield.esm,Combat,GenericMale07,sound/voice/starfield.esm/genericmale07/00663cc4.wem,Weapons free!
 Starfield.esm,Thanks,GenericMale08,sound/voice/starfield.esm/genericmale08/00107d1f.wem,Thanks again!
 Starfield.esm,Thanks,GenericMale08,sound/voice/starfield.esm/genericmale08/00ee4a9d.wem,Thanks again!
 Starfield.esm,Thanks,GenericMale08,sound/voice/starfield.esm/genericmale08/008b1294.wem,Thanks for having my back.
@@ -552,8 +663,6 @@ Starfield.esm,Goodbye,GenericMale08,sound/voice/starfield.esm/genericmale08/0096
 Starfield.esm,Goodbye,GenericMale08,sound/voice/starfield.esm/genericmale08/0056cf30.wem,Goodbye.
 Starfield.esm,Goodbye,GenericMale08,sound/voice/starfield.esm/genericmale08/00a19b8c.wem,Goodbye.
 Starfield.esm,Bye,GenericMale08,sound/voice/starfield.esm/genericmale08/00a64d24.wem,Bye.
-Starfield.esm,Hold on,GenericMale08,sound/voice/starfield.esm/genericmale08/008c7be9.wem,"Hold on, you're trying to confuse me, aren't you?"
-Starfield.esm,Let me see,GenericMale08,sound/voice/starfield.esm/genericmale08/000ed928.wem,Let me think about it.
 Starfield.esm,Hey there,GenericMale08,sound/voice/starfield.esm/genericmale08/003a7eb8.wem,Hello.
 Starfield.esm,Hey there,GenericMale08,sound/voice/starfield.esm/genericmale08/00083a38.wem,Hey there.
 Starfield.esm,Hey there,GenericMale08,sound/voice/starfield.esm/genericmale08/00ace964.wem,Hey there.
@@ -561,6 +670,13 @@ Starfield.esm,Hey there,GenericMale08,sound/voice/starfield.esm/genericmale08/00
 Starfield.esm,Hey there,GenericMale08,sound/voice/starfield.esm/genericmale08/00c6234b.wem,Hey.
 Starfield.esm,Hey there,GenericMale08,sound/voice/starfield.esm/genericmale08/00f34445.wem,Hey.
 Starfield.esm,Hey there,GenericMale08,sound/voice/starfield.esm/genericmale08/00dcf8dc.wem,Hey...
+Starfield.esm,Combat,GenericMale08,sound/voice/starfield.esm/genericmale08/004421da.wem,Get down!
+Starfield.esm,Combat,GenericMale08,sound/voice/starfield.esm/genericmale08/008fbdf2.wem,Look out!
+Starfield.esm,Combat,GenericMale08,sound/voice/starfield.esm/genericmale08/00b70909.wem,Open fire!
+Starfield.esm,Combat,GenericMale08,sound/voice/starfield.esm/genericmale08/00cb5e5e.wem,Push forward!
+Starfield.esm,Combat,GenericMale08,sound/voice/starfield.esm/genericmale08/006c9353.wem,We're under attack!
+Starfield.esm,Combat,GenericMale08,sound/voice/starfield.esm/genericmale08/00eb9fea.wem,We're under attack!
+Starfield.esm,Combat,GenericMale08,sound/voice/starfield.esm/genericmale08/00663cc4.wem,Weapons free!
 Starfield.esm,Thanks,GenericMale09,sound/voice/starfield.esm/genericmale09/00107d1f.wem,Thanks again!
 Starfield.esm,Thanks,GenericMale09,sound/voice/starfield.esm/genericmale09/006af6d7.wem,Thanks for the lift.
 Starfield.esm,Thank you,GenericMale09,sound/voice/starfield.esm/genericmale09/00935541.wem,Thank you...
@@ -583,19 +699,23 @@ Starfield.esm,Bye,GenericMale09,sound/voice/starfield.esm/genericmale09/0044ddb4
 Starfield.esm,Bye,GenericMale09,sound/voice/starfield.esm/genericmale09/00d649dc.wem,Bye!
 Starfield.esm,Bye,GenericMale09,sound/voice/starfield.esm/genericmale09/00298827.wem,Bye.
 Starfield.esm,Bye,GenericMale09,sound/voice/starfield.esm/genericmale09/00a64d24.wem,Bye.
-Starfield.esm,Hold on,GenericMale09,sound/voice/starfield.esm/genericmale09/008c7be9.wem,"Hold on, you're trying to confuse me, aren't you?"
-Starfield.esm,Let me see,GenericMale09,sound/voice/starfield.esm/genericmale09/000ed928.wem,Let me think about it.
 Starfield.esm,Hey there,GenericMale09,sound/voice/starfield.esm/genericmale09/009f13af.wem,Hello!
 Starfield.esm,Hey there,GenericMale09,sound/voice/starfield.esm/genericmale09/003a7eb8.wem,Hello.
 Starfield.esm,Hey there,GenericMale09,sound/voice/starfield.esm/genericmale09/002cde89.wem,Hey there.
 Starfield.esm,Hey there,GenericMale09,sound/voice/starfield.esm/genericmale09/00ace964.wem,Hey there.
 Starfield.esm,Hey there,GenericMale09,sound/voice/starfield.esm/genericmale09/00e9567a.wem,Hey!
-Starfield.esm,Hey there,GenericMale09,sound/voice/starfield.esm/genericmale09/00b95790.wem,Hey. Howzit?
 Starfield.esm,Hey there,GenericMale09,sound/voice/starfield.esm/genericmale09/00dcf8dc.wem,Hey...
 Starfield.esm,Hey there,GenericMale09,sound/voice/starfield.esm/genericmale09/009e790d.wem,"Hi there, friend."
 Starfield.esm,Hey there,GenericMale09,sound/voice/starfield.esm/genericmale09/00744c40.wem,Hi there.
 Starfield.esm,Hey there,GenericMale09,sound/voice/starfield.esm/genericmale09/007b662a.wem,Nice to see you.
-Starfield.esm,Got a minute,GenericMale09,sound/voice/starfield.esm/genericmale09/002ef7e5.wem,Got a moment to spare?
+Starfield.esm,Combat,GenericMale09,sound/voice/starfield.esm/genericmale09/004421da.wem,Get down!
+Starfield.esm,Combat,GenericMale09,sound/voice/starfield.esm/genericmale09/008fbdf2.wem,Look out!
+Starfield.esm,Combat,GenericMale09,sound/voice/starfield.esm/genericmale09/00b70909.wem,Open fire!
+Starfield.esm,Combat,GenericMale09,sound/voice/starfield.esm/genericmale09/00cb5e5e.wem,Push forward!
+Starfield.esm,Combat,GenericMale09,sound/voice/starfield.esm/genericmale09/006c9353.wem,We're under attack!
+Starfield.esm,Combat,GenericMale09,sound/voice/starfield.esm/genericmale09/00eb9fea.wem,We're under attack!
+Starfield.esm,Combat,GenericMale09,sound/voice/starfield.esm/genericmale09/00663cc4.wem,Weapons free!
+Starfield.esm,Hit,GenericMale09,sound/voice/starfield.esm/genericmale09/00d55f85.wem,Ugh.
 Starfield.esm,Thanks,GenericMale10,sound/voice/starfield.esm/genericmale10/00ee4a9d.wem,Thanks again!
 Starfield.esm,Thanks,GenericMale10,sound/voice/starfield.esm/genericmale10/006af6d7.wem,Thanks for the lift.
 Starfield.esm,Thank you,GenericMale10,sound/voice/starfield.esm/genericmale10/00935541.wem,Thank you...
@@ -608,13 +728,19 @@ Starfield.esm,Goodbye,GenericMale10,sound/voice/starfield.esm/genericmale10/0078
 Starfield.esm,Goodbye,GenericMale10,sound/voice/starfield.esm/genericmale10/00a19b8c.wem,Goodbye.
 Starfield.esm,Bye,GenericMale10,sound/voice/starfield.esm/genericmale10/0044ddb4.wem,Bye bye.
 Starfield.esm,Bye,GenericMale10,sound/voice/starfield.esm/genericmale10/00a64d24.wem,Bye.
-Starfield.esm,Hold on,GenericMale10,sound/voice/starfield.esm/genericmale10/008c7be9.wem,"Hold on, you're trying to confuse me, aren't you?"
-Starfield.esm,Let me see,GenericMale10,sound/voice/starfield.esm/genericmale10/000ed928.wem,Let me think about it.
 Starfield.esm,Hey there,GenericMale10,sound/voice/starfield.esm/genericmale10/0017ca9e.wem,Hello.
 Starfield.esm,Hey there,GenericMale10,sound/voice/starfield.esm/genericmale10/003a7eb8.wem,Hello.
 Starfield.esm,Hey there,GenericMale10,sound/voice/starfield.esm/genericmale10/00ace964.wem,Hey there.
 Starfield.esm,Hey there,GenericMale10,sound/voice/starfield.esm/genericmale10/00dcf8dc.wem,Hey...
 Starfield.esm,Hey there,GenericMale10,sound/voice/starfield.esm/genericmale10/007b662a.wem,Nice to see you.
+Starfield.esm,Combat,GenericMale10,sound/voice/starfield.esm/genericmale10/004421da.wem,Get down!
+Starfield.esm,Combat,GenericMale10,sound/voice/starfield.esm/genericmale10/008fbdf2.wem,Look out!
+Starfield.esm,Combat,GenericMale10,sound/voice/starfield.esm/genericmale10/00b70909.wem,Open fire!
+Starfield.esm,Combat,GenericMale10,sound/voice/starfield.esm/genericmale10/00cb5e5e.wem,Push forward!
+Starfield.esm,Combat,GenericMale10,sound/voice/starfield.esm/genericmale10/006c9353.wem,We're under attack!
+Starfield.esm,Combat,GenericMale10,sound/voice/starfield.esm/genericmale10/00eb9fea.wem,We're under attack!
+Starfield.esm,Combat,GenericMale10,sound/voice/starfield.esm/genericmale10/00663cc4.wem,Weapons free!
+Starfield.esm,Hit,GenericMale10,sound/voice/starfield.esm/genericmale10/0013c71f.wem,Ugh.
 Starfield.esm,Thanks,GenericMaleEvenToned,sound/voice/starfield.esm/genericmaleeventoned/006af6d7.wem,Thanks for the lift.
 Starfield.esm,Thanks,GenericMaleEvenToned,sound/voice/starfield.esm/genericmaleeventoned/004b2edd.wem,Thanks.
 Starfield.esm,Thank you,GenericMaleEvenToned,sound/voice/starfield.esm/genericmaleeventoned/0008736d.wem,Thank you.
@@ -643,12 +769,8 @@ Starfield.esm,Bye,GenericMaleEvenToned,sound/voice/starfield.esm/genericmaleeven
 Starfield.esm,Bye,GenericMaleEvenToned,sound/voice/starfield.esm/genericmaleeventoned/00298827.wem,Bye.
 Starfield.esm,Bye,GenericMaleEvenToned,sound/voice/starfield.esm/genericmaleeventoned/00a64d24.wem,Bye.
 Starfield.esm,All set,GenericMaleEvenToned,sound/voice/starfield.esm/genericmaleeventoned/002b3846.wem,There you go. All set.
-Starfield.esm,Hold on,GenericMaleEvenToned,sound/voice/starfield.esm/genericmaleeventoned/008c7be9.wem,"Hold on, you're trying to confuse me, aren't you?"
-Starfield.esm,Hold on,GenericMaleEvenToned,sound/voice/starfield.esm/genericmaleeventoned/00e5824c.wem,Hold on. I'm trying to figure out how we can work this.
-Starfield.esm,Just a second,GenericMaleEvenToned,sound/voice/starfield.esm/genericmaleeventoned/0091a33f.wem,"Give me a second to think, will you?"
 Starfield.esm,Just a second,GenericMaleEvenToned,sound/voice/starfield.esm/genericmaleeventoned/001a397a.wem,Just give me a minute.
 Starfield.esm,Just a second,GenericMaleEvenToned,sound/voice/starfield.esm/genericmaleeventoned/007a4940.wem,One second...
-Starfield.esm,Let me see,GenericMaleEvenToned,sound/voice/starfield.esm/genericmaleeventoned/000ed928.wem,Let me think about it.
 Starfield.esm,Hey there,GenericMaleEvenToned,sound/voice/starfield.esm/genericmaleeventoned/003a7eb8.wem,Hello.
 Starfield.esm,Hey there,GenericMaleEvenToned,sound/voice/starfield.esm/genericmaleeventoned/00000330.wem,"Hey there, friend."
 Starfield.esm,Hey there,GenericMaleEvenToned,sound/voice/starfield.esm/genericmaleeventoned/00083a38.wem,Hey there.
@@ -659,6 +781,15 @@ Starfield.esm,Hey there,GenericMaleEvenToned,sound/voice/starfield.esm/genericma
 Starfield.esm,Hey there,GenericMaleEvenToned,sound/voice/starfield.esm/genericmaleeventoned/00dcf8dc.wem,Hey...
 Starfield.esm,Hey there,GenericMaleEvenToned,sound/voice/starfield.esm/genericmaleeventoned/00744c40.wem,Hi there.
 Starfield.esm,Hey there,GenericMaleEvenToned,sound/voice/starfield.esm/genericmaleeventoned/007b662a.wem,Nice to see you.
+Starfield.esm,Combat,GenericMaleEvenToned,sound/voice/starfield.esm/genericmaleeventoned/004421da.wem,Get down!
+Starfield.esm,Combat,GenericMaleEvenToned,sound/voice/starfield.esm/genericmaleeventoned/008fbdf2.wem,Look out!
+Starfield.esm,Combat,GenericMaleEvenToned,sound/voice/starfield.esm/genericmaleeventoned/00205d7e.wem,Open fire!
+Starfield.esm,Combat,GenericMaleEvenToned,sound/voice/starfield.esm/genericmaleeventoned/00b70909.wem,Open fire!
+Starfield.esm,Combat,GenericMaleEvenToned,sound/voice/starfield.esm/genericmaleeventoned/00cb5e5e.wem,Push forward!
+Starfield.esm,Combat,GenericMaleEvenToned,sound/voice/starfield.esm/genericmaleeventoned/00b4170c.wem,Take cover!
+Starfield.esm,Combat,GenericMaleEvenToned,sound/voice/starfield.esm/genericmaleeventoned/006c9353.wem,We're under attack!
+Starfield.esm,Combat,GenericMaleEvenToned,sound/voice/starfield.esm/genericmaleeventoned/00eb9fea.wem,We're under attack!
+Starfield.esm,Combat,GenericMaleEvenToned,sound/voice/starfield.esm/genericmaleeventoned/00663cc4.wem,Weapons free!
 Starfield.esm,Thank you,GenericMaleOld,sound/voice/starfield.esm/genericmaleold/00935541.wem,Thank you...
 Starfield.esm,Appreciate it,GenericMaleOld,sound/voice/starfield.esm/genericmaleold/00c9c1b8.wem,I'd appreciate that.
 Starfield.esm,See you,GenericMaleOld,sound/voice/starfield.esm/genericmaleold/0071f543.wem,See you around.
@@ -676,11 +807,16 @@ Starfield.esm,Goodbye,GenericMaleOld,sound/voice/starfield.esm/genericmaleold/00
 Starfield.esm,Bye,GenericMaleOld,sound/voice/starfield.esm/genericmaleold/00d649dc.wem,Bye!
 Starfield.esm,Bye,GenericMaleOld,sound/voice/starfield.esm/genericmaleold/00298827.wem,Bye.
 Starfield.esm,Bye,GenericMaleOld,sound/voice/starfield.esm/genericmaleold/00a64d24.wem,Bye.
-Starfield.esm,Hold on,GenericMaleOld,sound/voice/starfield.esm/genericmaleold/008c7be9.wem,"Hold on, you're trying to confuse me, aren't you?"
-Starfield.esm,Let me see,GenericMaleOld,sound/voice/starfield.esm/genericmaleold/000ed928.wem,Let me think about it.
 Starfield.esm,Hey there,GenericMaleOld,sound/voice/starfield.esm/genericmaleold/00e9567a.wem,Hey!
 Starfield.esm,Hey there,GenericMaleOld,sound/voice/starfield.esm/genericmaleold/00dcf8dc.wem,Hey...
 Starfield.esm,Hey there,GenericMaleOld,sound/voice/starfield.esm/genericmaleold/00744c40.wem,Hi there.
+Starfield.esm,Combat,GenericMaleOld,sound/voice/starfield.esm/genericmaleold/004421da.wem,Get down!
+Starfield.esm,Combat,GenericMaleOld,sound/voice/starfield.esm/genericmaleold/008fbdf2.wem,Look out!
+Starfield.esm,Combat,GenericMaleOld,sound/voice/starfield.esm/genericmaleold/00b70909.wem,Open fire!
+Starfield.esm,Combat,GenericMaleOld,sound/voice/starfield.esm/genericmaleold/00cb5e5e.wem,Push forward!
+Starfield.esm,Combat,GenericMaleOld,sound/voice/starfield.esm/genericmaleold/006c9353.wem,We're under attack!
+Starfield.esm,Combat,GenericMaleOld,sound/voice/starfield.esm/genericmaleold/00eb9fea.wem,We're under attack!
+Starfield.esm,Combat,GenericMaleOld,sound/voice/starfield.esm/genericmaleold/00663cc4.wem,Weapons free!
 Starfield.esm,Thanks,GenericMaleRough,sound/voice/starfield.esm/genericmalerough/00107d1f.wem,Thanks again!
 Starfield.esm,Thanks,GenericMaleRough,sound/voice/starfield.esm/genericmalerough/00d4e91e.wem,Thanks for the information.
 Starfield.esm,Thanks,GenericMaleRough,sound/voice/starfield.esm/genericmalerough/006af6d7.wem,Thanks for the lift.
@@ -703,16 +839,20 @@ Starfield.esm,Goodbye,GenericMaleRough,sound/voice/starfield.esm/genericmaleroug
 Starfield.esm,Bye,GenericMaleRough,sound/voice/starfield.esm/genericmalerough/0044ddb4.wem,Bye bye.
 Starfield.esm,Bye,GenericMaleRough,sound/voice/starfield.esm/genericmalerough/008aba99.wem,Bye-bye!
 Starfield.esm,Bye,GenericMaleRough,sound/voice/starfield.esm/genericmalerough/00a64d24.wem,Bye.
-Starfield.esm,Hold on,GenericMaleRough,sound/voice/starfield.esm/genericmalerough/008c7be9.wem,"Hold on, you're trying to confuse me, aren't you?"
-Starfield.esm,Let me see,GenericMaleRough,sound/voice/starfield.esm/genericmalerough/000ed928.wem,Let me think about it.
 Starfield.esm,Hey there,GenericMaleRough,sound/voice/starfield.esm/genericmalerough/009f13af.wem,Hello!
 Starfield.esm,Hey there,GenericMaleRough,sound/voice/starfield.esm/genericmalerough/003a7eb8.wem,Hello.
 Starfield.esm,Hey there,GenericMaleRough,sound/voice/starfield.esm/genericmalerough/0071b406.wem,Hey there.
 Starfield.esm,Hey there,GenericMaleRough,sound/voice/starfield.esm/genericmalerough/00ace964.wem,Hey there.
-Starfield.esm,Hey there,GenericMaleRough,sound/voice/starfield.esm/genericmalerough/00b95790.wem,Hey. Howzit?
 Starfield.esm,Hey there,GenericMaleRough,sound/voice/starfield.esm/genericmalerough/00dcf8dc.wem,Hey...
 Starfield.esm,Hey there,GenericMaleRough,sound/voice/starfield.esm/genericmalerough/009e790d.wem,"Hi there, friend."
-Starfield.esm,Got a minute,GenericMaleRough,sound/voice/starfield.esm/genericmalerough/002ef7e5.wem,Got a moment to spare?
+Starfield.esm,Combat,GenericMaleRough,sound/voice/starfield.esm/genericmalerough/004421da.wem,Get down!
+Starfield.esm,Combat,GenericMaleRough,sound/voice/starfield.esm/genericmalerough/008fbdf2.wem,Look out!
+Starfield.esm,Combat,GenericMaleRough,sound/voice/starfield.esm/genericmalerough/00205d7e.wem,Open fire!
+Starfield.esm,Combat,GenericMaleRough,sound/voice/starfield.esm/genericmalerough/00b70909.wem,Open fire!
+Starfield.esm,Combat,GenericMaleRough,sound/voice/starfield.esm/genericmalerough/00cb5e5e.wem,Push forward!
+Starfield.esm,Combat,GenericMaleRough,sound/voice/starfield.esm/genericmalerough/006c9353.wem,We're under attack!
+Starfield.esm,Combat,GenericMaleRough,sound/voice/starfield.esm/genericmalerough/00eb9fea.wem,We're under attack!
+Starfield.esm,Combat,GenericMaleRough,sound/voice/starfield.esm/genericmalerough/00663cc4.wem,Weapons free!
 Starfield.esm,Thanks,GenericMaleYoungAdult,sound/voice/starfield.esm/genericmaleyoungadult/006c808b.wem,Thanks for your help.
 Starfield.esm,Thank you,GenericMaleYoungAdult,sound/voice/starfield.esm/genericmaleyoungadult/00935541.wem,Thank you...
 Starfield.esm,Appreciate it,GenericMaleYoungAdult,sound/voice/starfield.esm/genericmaleyoungadult/00c9c1b8.wem,I'd appreciate that.
@@ -723,15 +863,19 @@ Starfield.esm,Take care,GenericMaleYoungAdult,sound/voice/starfield.esm/genericm
 Starfield.esm,Goodbye,GenericMaleYoungAdult,sound/voice/starfield.esm/genericmaleyoungadult/00963667.wem,Goodbye for now.
 Starfield.esm,Goodbye,GenericMaleYoungAdult,sound/voice/starfield.esm/genericmaleyoungadult/00a19b8c.wem,Goodbye.
 Starfield.esm,Bye,GenericMaleYoungAdult,sound/voice/starfield.esm/genericmaleyoungadult/00a64d24.wem,Bye.
-Starfield.esm,Hold on,GenericMaleYoungAdult,sound/voice/starfield.esm/genericmaleyoungadult/008c7be9.wem,"Hold on, you're trying to confuse me, aren't you?"
-Starfield.esm,Let me see,GenericMaleYoungAdult,sound/voice/starfield.esm/genericmaleyoungadult/000ed928.wem,Let me think about it.
 Starfield.esm,Hey there,GenericMaleYoungAdult,sound/voice/starfield.esm/genericmaleyoungadult/003a7eb8.wem,Hello.
 Starfield.esm,Hey there,GenericMaleYoungAdult,sound/voice/starfield.esm/genericmaleyoungadult/00dcf8dc.wem,Hey...
+Starfield.esm,Combat,GenericMaleYoungAdult,sound/voice/starfield.esm/genericmaleyoungadult/004421da.wem,Get down!
+Starfield.esm,Combat,GenericMaleYoungAdult,sound/voice/starfield.esm/genericmaleyoungadult/008fbdf2.wem,Look out!
+Starfield.esm,Combat,GenericMaleYoungAdult,sound/voice/starfield.esm/genericmaleyoungadult/00b70909.wem,Open fire!
+Starfield.esm,Combat,GenericMaleYoungAdult,sound/voice/starfield.esm/genericmaleyoungadult/00cb5e5e.wem,Push forward!
+Starfield.esm,Combat,GenericMaleYoungAdult,sound/voice/starfield.esm/genericmaleyoungadult/004aca9e.wem,Taking fire!
+Starfield.esm,Combat,GenericMaleYoungAdult,sound/voice/starfield.esm/genericmaleyoungadult/006c9353.wem,We're under attack!
+Starfield.esm,Combat,GenericMaleYoungAdult,sound/voice/starfield.esm/genericmaleyoungadult/00eb9fea.wem,We're under attack!
+Starfield.esm,Combat,GenericMaleYoungAdult,sound/voice/starfield.esm/genericmaleyoungadult/00663cc4.wem,Weapons free!
 Starfield.esm,Thank you,PlayerVoiceFemale01,sound/voice/starfield.esm/playervoicefemale01/00266403.wem,Thank you so much.
 Starfield.esm,Take care,PlayerVoiceFemale01,sound/voice/starfield.esm/playervoicefemale01/0022b699.wem,"Take it easy, boss."
-Starfield.esm,Hold on,PlayerVoiceFemale01,sound/voice/starfield.esm/playervoicefemale01/00e6024a.wem,Hold on. I want to check on a few things first.
-Starfield.esm,Let me see,PlayerVoiceFemale01,sound/voice/starfield.esm/playervoicefemale01/00f56a54.wem,Hmm... Let me think...
+Starfield.esm,Hit,PlayerVoiceFemale01,sound/voice/starfield.esm/playervoicefemale01/004c67aa.wem,Agh!
 Starfield.esm,Thank you,PlayerVoiceMale01,sound/voice/starfield.esm/playervoicemale01/00266403.wem,Thank you so much.
 Starfield.esm,Take care,PlayerVoiceMale01,sound/voice/starfield.esm/playervoicemale01/0022b699.wem,"Take it easy, boss."
-Starfield.esm,Hold on,PlayerVoiceMale01,sound/voice/starfield.esm/playervoicemale01/00e6024a.wem,Hold on. I want to check on a few things first.
-Starfield.esm,Let me see,PlayerVoiceMale01,sound/voice/starfield.esm/playervoicemale01/00f56a54.wem,Hmm... Let me think...
+Starfield.esm,Hit,PlayerVoiceMale01,sound/voice/starfield.esm/playervoicemale01/004c67aa.wem,Agh!
