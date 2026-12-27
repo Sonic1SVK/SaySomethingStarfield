@@ -10,6 +10,7 @@
 #include <cmath>
 #include <condition_variable>
 #include <cstdint>
+#include <cstring>
 #include <filesystem>
 #include <fstream>
 #include <memory>
@@ -59,7 +60,7 @@ namespace
         int voiceMode{ 1 };      // 0..5
         int speakChance{ 100 };  // 0..100
         int cooldownSeconds{ 5 }; // 0..60
-        std::string wwiseEventName{ "Play_Dialogue" };
+        std::string wwiseEventName{ "Dialogue_6_Combat" };
         std::uint32_t wwiseEventIdHex{ 0 }; // optional override
         bool logVerbose{ false };
     };
@@ -206,7 +207,7 @@ namespace
         g_state.settings.voiceMode = std::clamp(ParseInt(kv, "VoiceMode", 1), 0, 5);
         g_state.settings.speakChance = std::clamp(ParseInt(kv, "SpeakChance", 100), 0, 100);
         g_state.settings.cooldownSeconds = std::clamp(ParseInt(kv, "CooldownSeconds", 5), 0, 3600);
-        g_state.settings.wwiseEventName = ParseString(kv, "WwiseEventName", "Play_Dialogue");
+        g_state.settings.wwiseEventName = ParseString(kv, "WwiseEventName", "Dialogue_6_Combat");
         g_state.settings.wwiseEventIdHex = ParseHexU32(kv, "WwiseEventIDHex", 0);
         g_state.settings.logVerbose = ParseBool(kv, "LogVerbose", false);
         REX::INFO("{}: settings loaded (enabled={}, mode={}, chance={}, cooldown={}, event='{}', eventHex=0x{:X}, ini={})",
@@ -420,6 +421,25 @@ namespace
         }
     }
 
+    // Shipped event with an External_Source slot, in a bank that is already loaded.
+    constexpr const char* kFallbackEventName = "Dialogue_6_Combat";  // 0x5DE4F1F3
+
+    // Codec from the .wem's RIFF 'fmt ' tag: 0xFFFE = Wwise PCM, otherwise Wwise Vorbis.
+    RE::BGSAudio::AkCodecID DeriveWemCodec(const std::vector<std::uint8_t>& wem)
+    {
+        for (std::size_t i = 12; i + 10 <= wem.size();) {
+            std::uint32_t chunkSize = 0;
+            std::memcpy(&chunkSize, wem.data() + i + 4, sizeof(chunkSize));
+            if (std::memcmp(wem.data() + i, "fmt ", 4) == 0) {
+                std::uint16_t tag = 0;
+                std::memcpy(&tag, wem.data() + i + 8, sizeof(tag));
+                return tag == 0xFFFE ? RE::BGSAudio::AkCodecID::kPCM : RE::BGSAudio::AkCodecID::kVorbis;
+            }
+            i += 8 + static_cast<std::size_t>(chunkSize) + (chunkSize & 1);
+        }
+        return RE::BGSAudio::AkCodecID::kVorbis;
+    }
+
     void PostWwiseExternal(std::vector<std::uint8_t> wemBytes, const std::string& wemNameForLog)
     {
         Settings s;
@@ -428,51 +448,56 @@ namespace
             s = g_state.settings;
         }
 
+        // A "WEvent_X" editor ID is the game's form; the Wwise event inside the bank is named "X".
+        std::string eventName = s.wwiseEventName;
+        if (eventName.starts_with("WEvent_")) {
+            eventName.erase(0, 7);
+        }
+
         std::uint32_t eventId = s.wwiseEventIdHex;
-        if (eventId == 0 && !s.wwiseEventName.empty()) {
-            eventId = RE::BGSAudio::AkSoundEngine::GetIDFromString(s.wwiseEventName.c_str());
+        if (eventId == 0 && !eventName.empty()) {
+            eventId = RE::BGSAudio::AkSoundEngine::GetIDFromString(eventName.c_str());
         }
-        if (eventId == 0) {
-            REX::WARN("{}: no Wwise event resolved (name='{}' hex=0x{:X}); cannot post external source. "
-                      "Set WwiseEventName or WwiseEventIDHex in Data/SFSE/Plugins/SaySomethingStarfield.ini.",
-                kPluginName, s.wwiseEventName, s.wwiseEventIdHex);
-            return;
-        }
+        const std::uint32_t fallbackId = RE::BGSAudio::AkSoundEngine::GetIDFromString(kFallbackEventName);
 
         auto buffer = std::make_unique<std::vector<std::uint8_t>>(std::move(wemBytes));
         const auto size = buffer->size();
+        const auto codec = static_cast<std::uint32_t>(DeriveWemCodec(*buffer));
 
         RE::BGSAudio::AkExternalSourceInfo ext{};
-        ext.iExternalSrcCookie = RE::BGSAudio::kExternalSourceCookie; // "External_Source" cookie
-        ext.idCodec = static_cast<std::uint32_t>(RE::BGSAudio::AkCodecID::kVorbis);
+        ext.iExternalSrcCookie = RE::BGSAudio::kExternalSourceCookie;  // hash of "External_Source"
+        ext.idCodec = codec;
         ext.szFile = nullptr;
         ext.pInMemory = buffer->data();
         ext.uiMemorySize = static_cast<std::uint32_t>(size);
         ext.idFile = 0;
 
-        // Post on the player game object (engine special case = 2).
-        const auto playingId = RE::BGSAudio::AkSoundEngine::PostEvent(
-            eventId,
-            RE::BGSAudio::AkSoundEngine::kPlayerGameObject,
-            kAkEndOfEvent,
-            reinterpret_cast<void*>(&OnWwiseEvent),
-            buffer.get(),
-            1,
-            &ext,
-            0);
+        // Try the configured event first, then the fallback.
+        for (const auto id : { eventId, fallbackId }) {
+            if (id == 0) {
+                continue;
+            }
+            const auto playingId = RE::BGSAudio::AkSoundEngine::PostEvent(
+                id,
+                RE::BGSAudio::AkSoundEngine::kPlayerGameObject,
+                kAkEndOfEvent,
+                reinterpret_cast<void*>(&OnWwiseEvent),
+                buffer.get(),
+                1,
+                &ext,
+                0);
 
-        // A successful post hands the buffer to the callback; a rejected one is freed here.
-        if (playingId != 0) {
-            (void)buffer.release();
-        }
-
-        if (playingId == 0) {
-            REX::WARN("{}: PostEvent returned 0 (eventId=0x{:X}, wem='{}', bytes={}). "
-                      "The event may not exist or may not have an external-source slot.",
-                kPluginName, eventId, wemNameForLog, size);
-        } else {
-            REX::INFO("{}: playing '{}' (eventId=0x{:X}, playingId={}, bytes={})",
-                kPluginName, wemNameForLog, eventId, playingId, size);
+            if (playingId != 0) {
+                (void)buffer.release();  // freed by OnWwiseEvent
+                REX::INFO("{}: playing '{}' (eventId=0x{:X}, playingId={}, codec={}, bytes={})",
+                    kPluginName, wemNameForLog, id, playingId, codec, size);
+                return;
+            }
+            REX::WARN("{}: PostEvent returned 0 (eventId=0x{:X}, wem='{}', codec={}, bytes={}).",
+                kPluginName, id, wemNameForLog, codec, size);
+            if (id == fallbackId) {
+                break;
+            }
         }
     }
 
