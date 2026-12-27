@@ -28,7 +28,7 @@
 namespace
 {
     constexpr std::string_view kPluginName = "SaySomethingStarfield";
-    constexpr std::string_view kPluginVersion = "1.1.2";
+    constexpr std::string_view kPluginVersion = "1.1.3";
     constexpr std::string_view kEspName = "SaySomethingStarfield.esm";
 
     // EditorIDs from SaySomethingStarfield.esm
@@ -415,7 +415,7 @@ namespace
     {
         const auto c = ToLower(category);
         if (menu == "DataMenu") {
-            return c == "hold on" || c == "wait a minute" || c == "let me see";
+            return c == "hold on" || c == "wait a minute" || c == "let me see" || c == "just a second";
         }
         // Barter/Dialogue: farewell categories only.
         return c == "thanks" || c == "see you" || c == "take care" || c == "goodbye";
@@ -829,7 +829,7 @@ namespace
             {
                 std::scoped_lock lock(g_state.mtx);
                 g_state.pendingVehicleDelay = true;
-                g_state.pendingVehicleFire = std::chrono::steady_clock::now() + std::chrono::milliseconds(1500);
+                g_state.pendingVehicleFire = std::chrono::steady_clock::now() + std::chrono::milliseconds(3200);
             }
         } else if (hazardChanging && !hazardWasChanging) {
             TrySpeak(kHazard, "environment");

@@ -46,11 +46,11 @@ GameplayOption Property SSF_HazardCooldown Auto Const Mandatory
 GlobalVariable Property SSF_Glob_HazardCooldown Auto Const Mandatory
 
 Event OnQuestInit()
-    Setup()
+    RegisterEvents()
 EndEvent
 
 Event Actor.OnPlayerLoadGame(Actor akSender)
-    Setup()
+    RegisterEvents()
 EndEvent
 
 Event OnGameplayOptionChanged(GameplayOption[] aChangedOptions)
@@ -58,10 +58,11 @@ Event OnGameplayOptionChanged(GameplayOption[] aChangedOptions)
     GameplayOption.NotifyGameplayOptionUpdateFinished()
 EndEvent
 
-Function Setup()
+Function RegisterEvents()
     RegisterForGameplayOptionChangedEvent()
     RegisterForRemoteEvent(Game.GetPlayer(), "OnPlayerLoadGame")
     RegisterForRemoteEvent(Game.GetPlayer(), "OnCombatStateChanged")
+    RegisterForHitEvent(Game.GetPlayer())
     Sync()
 EndFunction
 
@@ -76,6 +77,13 @@ Function IncrementCombatTriggerCounter()
         SSF_CombatTriggerCounter.SetValue(SSF_CombatTriggerCounter.GetValue() + 1)
     EndIf
 EndFunction
+
+Event OnHit(ObjectReference akTarget, ObjectReference akAggressor, Form akSource, Projectile akProjectile, bool abPowerAttack, bool abSneakAttack, bool abBashAttack, bool abHitBlocked, string apMaterial)
+    RegisterForHitEvent(Game.GetPlayer())
+    If akTarget == Game.GetPlayer()
+        IncrementCombatTriggerCounter()
+    EndIf
+EndEvent
 
 Function CopyOption(GameplayOption akOption, GlobalVariable akGlobal)
     If akOption != None && akGlobal != None
