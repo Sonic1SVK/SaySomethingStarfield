@@ -1,4 +1,4 @@
-#include "SFSE/SFSE.h"
+﻿#include "SFSE/SFSE.h"
 #include "RE/Starfield.h"
 
 #include "ba2.h"
@@ -669,3 +669,4 @@ SFSE_PLUGIN_LOAD(const SFSE::LoadInterface* a_sfse)
     REX::INFO("{}: initialized (waiting for DataLoaded).", kPluginName);
     return true;
 }
+
