@@ -717,7 +717,7 @@ namespace
 
         auto row = PickLine(voiceType, trigger);
         if (!row) {
-            REX::WARN("{}: no '{}' lines for voice type '{}'.", kPluginName, kTriggers[trigger].name, voiceType);
+            if (trigger == Trigger::kHit) { row = PickLine(voiceType, Trigger::kCombat); } if (!row) { std::scoped_lock lock(g_state.mtx); g_state.lastPlay[trigger] = now; return; }
             return;
         }
 
@@ -949,6 +949,7 @@ SFSE_PLUGIN_LOAD(const SFSE::LoadInterface* a_sfse)
     REX::INFO("{}: initialized (waiting for DataLoaded).", kPluginName);
     return true;
 }
+
 
 
 
