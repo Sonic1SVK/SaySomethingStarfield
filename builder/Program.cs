@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Text;
 using BuildKit;
 using Mutagen.Bethesda;
@@ -217,7 +217,7 @@ static class Program
         var lines = File.ReadAllLines(path);
         if (lines.Length == 0) return [];
         var header = ParseCsvLine(lines[0]);
-        int Col(string name) => Array.FindIndex(header, h => string.Equals(h, name, StringComparison.OrdinalIgnoreCase));
+        int Col(string name) => Array.FindIndex<string>(header, h => string.Equals(h, name, StringComparison.OrdinalIgnoreCase));
         var iPlugin = Col("Plugin");
         var iCategory = Col("Category");
         var iVoiceType = Col("VoiceType");
@@ -267,3 +267,4 @@ static class Program
         return result;
     }
 }
+
