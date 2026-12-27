@@ -1,0 +1,117 @@
+name: Build SaySomethingStarfield
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Setup MSVC (x64)
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Setup xmake
+        uses: xmake-io/github-action-setup-xmake@v1
+        with:
+          xmake-version: latest
+
+      - name: Fetch CommonLibSF
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $dst = Join-Path $PWD 'plugin/external/commonlibsf'
+          if (Test-Path $dst) { Remove-Item -Recurse -Force $dst }
+          New-Item -ItemType Directory -Force -Path (Split-Path $dst) | Out-Null
+          git clone https://github.com/libxse/commonlibsf.git $dst
+          git -C $dst checkout c5600e7816b89b6a6592394e23f8b2050c32fe7e
+          git -C $dst submodule update --init --recursive
+          if ($LASTEXITCODE -ne 0) { throw 'CommonLibSF checkout failed' }
+
+      - name: Build ESM (BuildKit)
+        run: |
+          $ErrorActionPreference = 'Stop'
+          dotnet --info
+          dotnet restore .\builder\SaySomethingBuilder.csproj
+          dotnet run --project .\builder\SaySomethingBuilder.csproj -c Release -- .\out
+          if (-not (Test-Path .\out\SaySomethingStarfield.esm)) { throw "Missing ESM output: out\SaySomethingStarfield.esm" }
+          Get-Item .\out\SaySomethingStarfield.esm | Select-Object FullName, Length
+
+      - name: Configure plugin (xmake)
+        working-directory: plugin
+        run: |
+          $ErrorActionPreference = 'Stop'
+          xmake f -p windows -a x64 -m release -y
+
+      - name: Build plugin
+        working-directory: plugin
+        run: |
+          $ErrorActionPreference = 'Stop'
+          xmake -y
+
+      - name: Verify DLL exports
+        working-directory: plugin
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $dll = 'build\windows\x64\release\SaySomethingStarfield.dll'
+          if (-not (Test-Path $dll)) { throw "Missing DLL output: $dll" }
+          Get-Item $dll | Select-Object FullName, Length
+          $exports = dumpbin /nologo /exports $dll
+          $exports
+          foreach ($name in 'SFSEPlugin_Version', 'SFSEPlugin_Load') {
+            if ($exports -notmatch "\b$name\b") { throw "Missing export: $name" }
+          }
+
+      - name: Package mod zip
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $stage = Join-Path $PWD 'package'
+          $data = Join-Path $stage 'Data'
+          $sfse = Join-Path $data 'SFSE\Plugins'
+          $scripts = Join-Path $data 'Scripts'
+          $csvDir = Join-Path $sfse 'SaySomethingStarfield'
+          New-Item -ItemType Directory -Force -Path $sfse, $scripts, $csvDir | Out-Null
+
+          Copy-Item .\out\SaySomethingStarfield.esm (Join-Path $data 'SaySomethingStarfield.esm') -Force
+          Copy-Item .\plugin\build\windows\x64\release\SaySomethingStarfield.dll (Join-Path $sfse 'SaySomethingStarfield.dll') -Force
+          Copy-Item .\plugin\SaySomethingStarfield.ini (Join-Path $sfse 'SaySomethingStarfield.ini') -Force
+          Copy-Item .\voice_index.csv (Join-Path $csvDir 'voice_index.csv') -Force
+          Copy-Item .\papyrus\SSF_OptionsQuestScript.pex (Join-Path $scripts 'SSF_OptionsQuestScript.pex') -Force
+
+          $zip = Join-Path $PWD 'SaySomethingStarfield.zip'
+          if (Test-Path $zip) { Remove-Item $zip -Force }
+          Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zip -Force
+          Get-Item $zip | Select-Object FullName, Length
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SaySomethingStarfield
+          path: SaySomethingStarfield.zip
+          if-no-files-found: error
+
+      - name: Publish release asset
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: SaySomethingStarfield.zip
+          generate_release_notes: true

@@ -1,0 +1,19 @@
+# Build outputs
+out/
+build/
+dist/
+**/bin/
+**/obj/
+.vs/
+.vscode/
+*.user
+*.suo
+
+# xmake
+.xmake/
+
+# Local temp
+*.log
+
+# Fetched by the workflow
+plugin/external/

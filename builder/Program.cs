@@ -1,0 +1,269 @@
+using System.Globalization;
+using System.Text;
+using BuildKit;
+using Mutagen.Bethesda;
+using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Starfield;
+using Noggog;
+
+static class Program
+{
+    private const string PluginName = "SaySomethingStarfield.esm";
+    private const string ModAuthor = "SaySomethingStarfield";
+    private const string ModDescription = "Say Something, Starfield: player-triggered short vanilla voice lines with Gameplay Options.";
+
+    // The 4 voice types requested for this mod. (voice_index.csv may contain more rows; we map these.)
+    private static readonly string[] SupportedVoiceTypes =
+    [
+        "GenericFemaleEvenToned",
+        "PlayerVoiceFemale01",
+        "GenericMaleEvenToned",
+        "PlayerVoiceMale01",
+    ];
+
+    private sealed record VoiceRow(string Plugin, string Category, string VoiceType, string WemPath, string Dialogue);
+
+    public static int Main(string[] args)
+    {
+        try
+        {
+            var builderDir = AppContext.BaseDirectory;
+            var csvPath = Path.Combine(builderDir, "voice_index.csv");
+            if (!File.Exists(csvPath))
+            {
+                // When running via `dotnet run --project builder/...` the CSV is next to the project.
+                var projectDir = Path.GetFullPath(Path.Combine(builderDir, "..", "..", ".."));
+                var alt = Path.Combine(projectDir, "voice_index.csv");
+                if (File.Exists(alt)) csvPath = alt;
+            }
+            if (!File.Exists(csvPath))
+                throw new FileNotFoundException($"voice_index.csv not found. Looked near: {builderDir}");
+
+            var rows = ReadCsv(csvPath);
+            var selected = rows.Where(r => SupportedVoiceTypes.Contains(r.VoiceType, StringComparer.OrdinalIgnoreCase)).ToList();
+            Console.WriteLine($"Loaded {rows.Count} voice rows from {csvPath}");
+            Console.WriteLine($"Selected {selected.Count} rows for {SupportedVoiceTypes.Length} supported voice types.");
+
+            var byType = selected.GroupBy(r => r.VoiceType, StringComparer.OrdinalIgnoreCase)
+                                 .ToDictionary(g => g.Key, g => g.ToList(), StringComparer.OrdinalIgnoreCase);
+            foreach (var vt in SupportedVoiceTypes)
+                Console.WriteLine($"  - {vt}: {(byType.TryGetValue(vt, out var l) ? l.Count : 0)} lines");
+
+            var outDir = args.Length > 0 ? Path.GetFullPath(args[0]) : Path.Combine(Environment.CurrentDirectory, "out");
+            Directory.CreateDirectory(outDir);
+
+            // BuildKit's PluginWriter expects a GameData. For CI (no Starfield installed) we use an empty temp data dir
+            // and disable gap checking. No masters are opened or required because this plugin has no master records.
+            var emptyDataDir = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "SaySomethingStarfield-empty-data")).FullName;
+            using var game = new GameData(emptyDataDir);
+
+            var mod = Plugin.New(PluginName, PluginStyle.Light, ModAuthor, ModDescription);
+
+            // -----------------------------------------------------------------
+            // TESGlobal mirrors (read natively by the SFSE plugin via TESGlobal).
+            // The Papyrus quest script copies Gameplay Option values into these.
+            // -----------------------------------------------------------------
+            var globVoiceMode = mod.Globals.AddNew("SSF_Glob_VoiceMode");
+            globVoiceMode.Data = 1f; // default: Generic Female Even-Toned
+            var globChance = mod.Globals.AddNew("SSF_Glob_SpeakChance");
+            globChance.Data = 100f;
+            var globCooldown = mod.Globals.AddNew("SSF_Glob_Cooldown");
+            globCooldown.Data = 5f;
+
+            // -----------------------------------------------------------------
+            // Gameplay Options (native Settings > Gameplay Options).
+            // -----------------------------------------------------------------
+            var optVoiceMode = GameplayOptions.Choice(
+                mod,
+                editorId: "SSF_VoiceMode",
+                name: "Say Something: Voice",
+                description: "Which voice line pool to use when Say Something triggers on a supported menu. OFF disables playback.",
+                choices:
+                [
+                    ("OFF", "Do not play any voice line."),
+                    ("FEMALE (EVEN TONED)", "Use GenericFemaleEvenToned vanilla lines."),
+                    ("MALE (EVEN TONED)", "Use GenericMaleEvenToned vanilla lines."),
+                    ("PLAYER VOICE FEMALE", "Use PlayerVoiceFemale01 vanilla lines."),
+                    ("PLAYER VOICE MALE", "Use PlayerVoiceMale01 vanilla lines."),
+                    ("RANDOM SUPPORTED", "Pick a random supported voice type for each trigger."),
+                ],
+                defaultIndex: 1);
+
+            var optChance = GameplayOptions.Number(
+                mod,
+                editorId: "SSF_SpeakChance",
+                name: "Say Something: Chance",
+                description: "Percent chance to play a voice line when a supported menu opens.",
+                min: 0, max: 100, step: 5, defaultValue: 100);
+
+            var optCooldown = GameplayOptions.Number(
+                mod,
+                editorId: "SSF_CooldownSeconds",
+                name: "Say Something: Cooldown",
+                description: "Minimum seconds between spoken lines. 0 means no cooldown.",
+                min: 0, max: 60, step: 1, defaultValue: 5);
+
+            GameplayOptions.Group(mod, "SSF_OptionsGroup", "Say Something, Starfield", [optVoiceMode, optChance, optCooldown]);
+
+            // -----------------------------------------------------------------
+            // SoundMarker (SOUN) records mapped to voice_index.csv.
+            // The user requested SoundMarker records for the 4 supported voice types.
+            // We create one type-level marker per supported voice type, plus one marker
+            // per indexed CSV line so the ESM contains an explicit record mapping.
+            // Runtime playback uses Wwise external-source audio from the CSV/WEM paths.
+            // -----------------------------------------------------------------
+            foreach (var vt in SupportedVoiceTypes)
+            {
+                var edidSuffix = SanitizeEdid(vt);
+                var rowsForType = byType.TryGetValue(vt, out var vtRows) ? vtRows : [];
+
+                // Type-level SoundMarker (requested).
+                var typeMarker = mod.SoundMarkers.AddNew($"SSF_Voice_{edidSuffix}");
+                typeMarker.FormVersion = Plugin.CkFormVersion;
+
+                // Per-line SoundMarker records mapped to voice_index.csv rows.
+                var lineIndex = 0;
+                foreach (var row in rowsForType)
+                {
+                    lineIndex++;
+                    var wemId = Path.GetFileNameWithoutExtension(row.WemPath);
+                    var lineEdid = $"SSF_Line_{edidSuffix}_{wemId}";
+                    if (lineEdid.Length > 60) lineEdid = lineEdid[..60];
+                    if (mod.SoundMarkers.Any(r => string.Equals(r.EditorID, lineEdid, StringComparison.OrdinalIgnoreCase)))
+                        lineEdid = $"{lineEdid}_{lineIndex:000}";
+
+                    var lineMarker = mod.SoundMarkers.AddNew(lineEdid);
+                    lineMarker.FormVersion = Plugin.CkFormVersion;
+                }
+
+                Console.WriteLine($"  Created {1 + rowsForType.Count} SoundMarker records for {vt}.");
+            }
+
+            // -----------------------------------------------------------------
+            // Quest + Papyrus script (syncs Gameplay Options -> TESGlobal mirrors).
+            // The script is compiled separately (Papyrus/Caprica) and packaged as PEX.
+            // -----------------------------------------------------------------
+            // Quests.New writes the empty condition and alias lists a Creation Kit quest has.
+            var quest = Quests.New(mod, "SSF_OptionsQuest");
+            quest.Name = "Say Something Options Sync";
+            quest.Data = new QuestData
+            {
+                Flags = Quest.Flag.StartGameEnabled | Quest.Flag.StartsEnabled | Quest.Flag.RunOnce,
+                Priority = 60,
+            };
+
+            var adapter = new QuestAdapter { Version = 6, ObjectFormat = 2 };
+            var script = new ScriptEntry { Name = "SSF_OptionsQuestScript" };
+            script.Properties.Add(ObjectProp("SSF_VoiceMode", optVoiceMode.FormKey));
+            script.Properties.Add(ObjectProp("SSF_SpeakChance", optChance.FormKey));
+            script.Properties.Add(ObjectProp("SSF_CooldownSeconds", optCooldown.FormKey));
+            script.Properties.Add(ObjectProp("SSF_Glob_VoiceMode", globVoiceMode.FormKey));
+            script.Properties.Add(ObjectProp("SSF_Glob_SpeakChance", globChance.FormKey));
+            script.Properties.Add(ObjectProp("SSF_Glob_Cooldown", globCooldown.FormKey));
+            adapter.Scripts.Add(script);
+            quest.VirtualMachineAdapter = adapter;
+
+            // -----------------------------------------------------------------
+            // IdLock + write
+            // -----------------------------------------------------------------
+            var lockPath = Path.Combine(AppContext.BaseDirectory, "SaySomethingStarfield.ids.lock.json");
+            if (!File.Exists(lockPath))
+            {
+                // try project dir
+                var projectDirLock = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "SaySomethingStarfield.ids.lock.json"));
+                if (File.Exists(projectDirLock)) lockPath = projectDirLock;
+                else lockPath = Path.Combine(outDir, "SaySomethingStarfield.ids.lock.json");
+            }
+            Console.WriteLine(IdLock.Apply(mod, lockPath));
+
+            var writeOptions = new WriteOptions
+            {
+                GapCheck = false, // no Starfield install / sf-mod-check required for CI
+            };
+            var esmPath = PluginWriter.Write(mod, outDir, game, writeOptions);
+            Console.WriteLine($"Wrote: {esmPath}");
+
+            // Copy the CSV next to the output for packaging convenience.
+            var csvOut = Path.Combine(outDir, "voice_index.csv");
+            File.Copy(csvPath, csvOut, overwrite: true);
+            Console.WriteLine($"Copied: {csvOut}");
+
+            return 0;
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine("ERROR: " + ex);
+            return 1;
+        }
+    }
+
+    private static ScriptObjectProperty ObjectProp(string name, FormKey target)
+    {
+        var p = new ScriptObjectProperty { Name = name };
+        p.Object.SetTo(target);
+        return p;
+    }
+
+    private static string SanitizeEdid(string value)
+    {
+        var sb = new StringBuilder(value.Length);
+        foreach (var ch in value)
+            sb.Append(char.IsLetterOrDigit(ch) ? ch : '_');
+        return sb.ToString();
+    }
+
+    private static List<VoiceRow> ReadCsv(string path)
+    {
+        var lines = File.ReadAllLines(path);
+        if (lines.Length == 0) return [];
+        var header = ParseCsvLine(lines[0]);
+        int Col(string name) => Array.FindIndex(header, h => string.Equals(h, name, StringComparison.OrdinalIgnoreCase));
+        var iPlugin = Col("Plugin");
+        var iCategory = Col("Category");
+        var iVoiceType = Col("VoiceType");
+        var iWemPath = Col("WemPath");
+        var iDialogue = Col("Dialogue");
+        if (iPlugin < 0 || iCategory < 0 || iVoiceType < 0 || iWemPath < 0 || iDialogue < 0)
+            throw new InvalidDataException("voice_index.csv header must contain: Plugin,Category,VoiceType,WemPath,Dialogue");
+
+        var list = new List<VoiceRow>(lines.Length - 1);
+        for (int i = 1; i < lines.Length; i++)
+        {
+            var line = lines[i];
+            if (string.IsNullOrWhiteSpace(line)) continue;
+            var cols = ParseCsvLine(line);
+            string Get(int idx) => idx >= 0 && idx < cols.Count ? cols[idx] : "";
+            list.Add(new VoiceRow(Get(iPlugin), Get(iCategory), Get(iVoiceType), Get(iWemPath), Get(iDialogue)));
+        }
+        return list;
+    }
+
+    // Minimal CSV parser (handles quoted commas and doubled quotes) - sufficient for voice_index.csv.
+    private static List<string> ParseCsvLine(string line)
+    {
+        var result = new List<string>();
+        var sb = new StringBuilder();
+        bool inQuotes = false;
+        for (int i = 0; i < line.Length; i++)
+        {
+            char c = line[i];
+            if (inQuotes)
+            {
+                if (c == '"')
+                {
+                    if (i + 1 < line.Length && line[i + 1] == '"') { sb.Append('"'); i++; }
+                    else inQuotes = false;
+                }
+                else sb.Append(c);
+            }
+            else
+            {
+                if (c == ',') { result.Add(sb.ToString()); sb.Clear(); }
+                else if (c == '"') inQuotes = true;
+                else sb.Append(c);
+            }
+        }
+        result.Add(sb.ToString());
+        return result;
+    }
+}
