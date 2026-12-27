@@ -71,6 +71,8 @@ static class Program
             globCooldown.Data = 5f;
             var globCombatCounter = mod.Globals.AddNew("SSF_CombatTriggerCounter");
             globCombatCounter.Data = 0f;
+            var globVolumeGlobal = mod.Globals.AddNew("SSF_VolumeGlobal");
+            globVolumeGlobal.Data = 120f; // default: 120%
 
             // -----------------------------------------------------------------
             // Gameplay Options (native Settings > Gameplay Options).
@@ -106,8 +108,15 @@ static class Program
                 description: "Minimum seconds between spoken lines. 0 means no cooldown.",
                 min: 0, max: 60, step: 1, defaultValue: 5);
 
+            var optVolume = GameplayOptions.Number(
+                mod,
+                editorId: "SSF_Volume",
+                name: "Say Something: Volume",
+                description: "Playback volume in percent (10-200).",
+                min: 10, max: 200, step: 10, defaultValue: 120);
+
             // Per-trigger toggle and cooldown. Keep in step with kTriggers in the plugin.
-            var groupOptions = new List<IGameplayOptionGetter> { optVoiceMode, optChance, optCooldown };
+            var groupOptions = new List<IGameplayOptionGetter> { optVoiceMode, optChance, optCooldown, optVolume };
             var triggerProps = new List<(string Name, FormKey Target)>();
             foreach (var (trigger, label, on, seconds) in new[]
                      {
@@ -189,6 +198,8 @@ static class Program
             script.Properties.Add(ObjectProp("SSF_Glob_VoiceMode", globVoiceMode.FormKey));
             script.Properties.Add(ObjectProp("SSF_Glob_SpeakChance", globChance.FormKey));
             script.Properties.Add(ObjectProp("SSF_Glob_Cooldown", globCooldown.FormKey));
+            script.Properties.Add(ObjectProp("SSF_Volume", optVolume.FormKey));
+            script.Properties.Add(ObjectProp("SSF_VolumeGlobal", globVolumeGlobal.FormKey));
             script.Properties.Add(ObjectProp("SSF_CombatTriggerCounter", globCombatCounter.FormKey));
             foreach (var (name, target) in triggerProps)
                 script.Properties.Add(ObjectProp(name, target));

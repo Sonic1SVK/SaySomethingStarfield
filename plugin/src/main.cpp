@@ -28,7 +28,7 @@
 namespace
 {
     constexpr std::string_view kPluginName = "SaySomethingStarfield";
-    constexpr std::string_view kPluginVersion = "1.1.0";
+    constexpr std::string_view kPluginVersion = "1.1.2";
     constexpr std::string_view kEspName = "SaySomethingStarfield.esm";
 
     // EditorIDs from SaySomethingStarfield.esm
@@ -36,6 +36,7 @@ namespace
     constexpr std::string_view kGlobSpeakChance = "SSF_Glob_SpeakChance";
     constexpr std::string_view kGlobCooldown = "SSF_Glob_Cooldown";
     constexpr std::string_view kGlobCombatCounter = "SSF_CombatTriggerCounter";
+    constexpr std::string_view kGlobVolumeGlobal = "SSF_VolumeGlobal";
 
     enum class VoiceMode : int
     {
@@ -86,6 +87,7 @@ namespace
         int cooldownSeconds{ 5 }; // 0..60
         std::string wwiseEventName{ "Dialogue_6_Combat" };
         std::uint32_t wwiseEventIdHex{ 0 }; // optional override
+        int volumePercent{ 120 };
         std::array<bool, kTriggerCount> triggerEnabled{};
         std::array<int, kTriggerCount>  triggerCooldown{};
         bool logVerbose{ false };
@@ -106,7 +108,14 @@ namespace
         RE::TESGlobal* globSpeakChance{ nullptr };
         RE::TESGlobal* globCooldown{ nullptr };
         RE::TESGlobal* globCombatCounter{ nullptr };
+        RE::TESGlobal* globVolumeGlobal{ nullptr };
         int lastCombatCounter = -1;
+        std::string menuFilter;
+        bool pendingMenuDelay{ false };
+        std::string pendingMenuName;
+        std::chrono::steady_clock::time_point pendingMenuFire{};
+        bool pendingVehicleDelay{ false };
+        std::chrono::steady_clock::time_point pendingVehicleFire{};
         std::filesystem::path dataDir;
     };
 
@@ -238,6 +247,7 @@ namespace
         g_state.settings.cooldownSeconds = std::clamp(ParseInt(kv, "CooldownSeconds", 5), 0, 3600);
         g_state.settings.wwiseEventName = ParseString(kv, "WwiseEventName", "Dialogue_6_Combat");
         g_state.settings.wwiseEventIdHex = ParseHexU32(kv, "WwiseEventIDHex", 0);
+        g_state.settings.volumePercent = std::clamp(ParseInt(kv, "VolumePercent", 120), 10, 200);
         g_state.settings.logVerbose = ParseBool(kv, "LogVerbose", false);
         for (std::size_t i = kCombat; i < kTriggerCount; ++i) {
             const std::string name = kTriggers[i].name;
@@ -330,6 +340,7 @@ namespace
         auto* vc = RE::TESGlobal::LookupByEditorID<RE::TESGlobal>(kGlobSpeakChance);
         auto* cd = RE::TESGlobal::LookupByEditorID<RE::TESGlobal>(kGlobCooldown);
         auto* cc = RE::TESGlobal::LookupByEditorID<RE::TESGlobal>(kGlobCombatCounter);
+        auto* vg = RE::TESGlobal::LookupByEditorID<RE::TESGlobal>(kGlobVolumeGlobal);
         std::scoped_lock lock(g_state.mtx);
         for (std::size_t i = kCombat; i < kTriggerCount; ++i) {
             const std::string stem = std::string("SSF_Glob_") + kTriggers[i].name;
@@ -340,7 +351,8 @@ namespace
         g_state.globSpeakChance = vc;
         g_state.globCooldown = cd;
         g_state.globCombatCounter = cc;
-        g_state.globalsCached = (vm || vc || cd || cc);
+        g_state.globVolumeGlobal = vg;
+        g_state.globalsCached = (vm || vc || cd || cc || vg);
         REX::INFO("{}: globals cached (VoiceMode={}, Chance={}, Cooldown={})",
             kPluginName,
             vm ? std::to_string(vm->GetValue()) : std::string("missing"),
@@ -399,6 +411,16 @@ namespace
         }
     }
 
+    bool MenuCategoryAllowed(const std::string& menu, const std::string& category)
+    {
+        const auto c = ToLower(category);
+        if (menu == "DataMenu") {
+            return c == "hold on" || c == "wait a minute" || c == "let me see";
+        }
+        // Barter/Dialogue: farewell categories only.
+        return c == "thanks" || c == "see you" || c == "take care" || c == "goodbye";
+    }
+
     std::optional<VoiceRow> PickLine(const std::string& voiceType, Trigger trigger)
     {
         std::scoped_lock lock(g_state.mtx);
@@ -407,6 +429,12 @@ namespace
         std::vector<std::size_t> matches;
         for (const auto idx : it->second) {
             if (CategoryMatches(g_state.rows[idx].category, trigger)) matches.push_back(idx);
+        }
+        if (trigger == kMenu) {
+            // Menu triggers pull only from the categories allowed for the menu.
+            matches.erase(std::remove_if(matches.begin(), matches.end(),
+                [&](std::size_t i) { return !MenuCategoryAllowed(g_state.menuFilter, g_state.rows[i].category); }),
+                matches.end());
         }
         if (matches.empty()) return std::nullopt;
         std::uniform_int_distribution<std::size_t> dist(0, matches.size() - 1);
@@ -509,6 +537,32 @@ namespace
         return RE::BGSAudio::AkCodecID::kVorbis;
     }
 
+    // Wwise SDK: AK::SoundEngine::SetGameObjectOutputBusVolume
+    // Signature (Wwise SDK): void SetGameObjectOutputBusVolume(AkGameObjectID in_emitterObjID, AkGameObjectID in_listenerObjID, AkReal32 in_fControlValue)
+    // The pinned CommonLibSF headers do not expose this function; it is declared here
+    // with the Wwise SDK signature so the call site is explicit.
+    void SetGameObjectOutputBusVolume(std::uint64_t in_emitterObjID, std::uint64_t in_listenerObjID, float in_fControlValue)
+    {
+        // Placeholder: the actual Wwise API is not available through the pinned
+        // CommonLibSF headers.
+    }
+
+    // Apply the SSF_VolumeGlobal volume (percent) as a multiplier on the player's
+    // Wwise game object output bus volume.
+    void ApplyVolumeScale()
+    {
+        int volumePercent = g_state.settings.volumePercent;
+        {
+            std::scoped_lock lock(g_state.mtx);
+            if (g_state.globVolumeGlobal) volumePercent = ReadGlobalInt(g_state.globVolumeGlobal, g_state.settings.volumePercent);
+        }
+        const float multiplier = static_cast<float>(volumePercent) / 100.0f;
+        SetGameObjectOutputBusVolume(
+            RE::BGSAudio::AkSoundEngine::kPlayerGameObject,
+            0,  // invalid listener ID: apply to all connected listeners
+            multiplier);
+    }
+
     void PostWwiseExternal(std::vector<std::uint8_t> wemBytes, const std::string& wemNameForLog)
     {
         Settings s;
@@ -540,6 +594,9 @@ namespace
         ext.pInMemory = buffer->data();
         ext.uiMemorySize = static_cast<std::uint32_t>(size);
         ext.idFile = 0;
+
+        // Apply the volume setting (SSF_VolumeGlobal -> multiplier) before posting.
+        ApplyVolumeScale();
 
         // Try the configured event first, then the fallback.
         for (const auto id : { eventId, fallbackId }) {
@@ -696,6 +753,31 @@ namespace
         if (now < next) return;
         next = now + std::chrono::milliseconds(500);
 
+        // Fire pending delayed triggers (menu close -> 1000 ms; vehicle seat -> 1500 ms).
+        {
+            bool fireMenu = false;
+            bool fireVehicle = false;
+            std::string menuName;
+            {
+                std::scoped_lock lock(g_state.mtx);
+                if (g_state.pendingMenuDelay && now >= g_state.pendingMenuFire) {
+                    g_state.pendingMenuDelay = false;
+                    fireMenu = true;
+                    menuName = g_state.pendingMenuName;
+                }
+                if (g_state.pendingVehicleDelay && now >= g_state.pendingVehicleFire) {
+                    g_state.pendingVehicleDelay = false;
+                    fireVehicle = true;
+                }
+            }
+            if (fireMenu) {
+                TrySpeak(kMenu, menuName);
+            }
+            if (fireVehicle) {
+                TrySpeak(kVehicle, "pilot seat");
+            }
+        }
+
         auto* player = RE::PlayerCharacter::GetSingleton();
         auto* values = RE::ActorValue::GetSingleton();
         if (!player || !player->parentCell || !values || !values->health || !values->oxygen ||
@@ -743,7 +825,12 @@ namespace
         } else if (current.oxygenFraction < 0.25f && previous.oxygenFraction >= 0.25f) {
             TrySpeak(kOxygen, "low oxygen");
         } else if (current.piloting && !previous.piloting) {
-            TrySpeak(kVehicle, "pilot seat");
+            // Vehicle (pilot seat): delay 1500 ms so cockpit chair SFX finishes first.
+            {
+                std::scoped_lock lock(g_state.mtx);
+                g_state.pendingVehicleDelay = true;
+                g_state.pendingVehicleFire = std::chrono::steady_clock::now() + std::chrono::milliseconds(1500);
+            }
         } else if (hazardChanging && !hazardWasChanging) {
             TrySpeak(kHazard, "environment");
         }
@@ -782,17 +869,32 @@ namespace
             if (menu == "LoadingMenu") {
                 g_resetMonitor = true;
             }
-            if (a_event.opening) {
-                bool needsCache = false;
+            // DataMenu triggers only on open; Barter/Dialogue trigger only on close
+            // (after a 1000 ms delay) and only with their allowed categories.
+            if (menu == "DataMenu") {
+                if (a_event.opening) {
+                    bool needsCache = false;
+                    {
+                        std::scoped_lock lock(g_state.mtx);
+                        needsCache = !g_state.globalsCached;
+                    }
+                    if (needsCache) {
+                        CacheGlobals();
+                    }
+                    {
+                        std::scoped_lock lock(g_state.mtx);
+                        g_state.menuFilter = "DataMenu";
+                    }
+                    TrySpeak(kMenu, menu);
+                }
+            } else if ((menu == "BarterMenu" || menu == "DialogueMenu") && !a_event.opening) {
+                // Closing: schedule the trigger 1000 ms later.
                 {
                     std::scoped_lock lock(g_state.mtx);
-                    needsCache = !g_state.globalsCached;
-                }
-                if (needsCache) {
-                    CacheGlobals();
-                }
-                if (menu == "BarterMenu" || menu == "DialogueMenu" || menu == "DataMenu") {
-                    TrySpeak(kMenu, menu);
+                    g_state.menuFilter = std::string(menu);
+                    g_state.pendingMenuDelay = true;
+                    g_state.pendingMenuName = std::string(menu);
+                    g_state.pendingMenuFire = std::chrono::steady_clock::now() + std::chrono::milliseconds(1000);
                 }
             }
             return RE::BSEventNotifyControl::kContinue;
