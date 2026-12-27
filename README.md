@@ -74,3 +74,11 @@ xmake -y
 - The plugin uses the **safe** Gameplay Option sync pattern (GPOF -> Papyrus -> TESGlobal -> C++ reads TESGlobal). No raw BGSGameplayOption struct offset guessing.
 - Voice playback uses Wwise external source. The Wwise event name/ID is configurable in `SaySomethingStarfield.ini` because the exact event with an external-source slot can vary by setup.
 - `voice_index.csv` was generated from Starfield BA2/ESM voice data (no `.wem` extraction required).
+
+## Version 1.1.0
+
+- `VoiceMode` adds **Auto (match player gender)**, the new default.
+- Combat, hurt, pilot seat and low oxygen lines, each with its own toggle and cooldown. Hazard lines are experimental and off by default.
+- Situations are detected by checking the player twice a second. Rovers and mechs are not detected.
+- The new triggers need `voice_index.csv` rows in the categories `Combat`, `Hit`, `Vehicle`, `Oxygen`, `Cold` and `Heat`.
+- After editing the `.psc`, recompile and commit `SSF_OptionsQuestScript.pex`.

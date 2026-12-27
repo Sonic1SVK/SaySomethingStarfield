@@ -15,6 +15,31 @@ GameplayOption Property SSF_CooldownSeconds Auto Const Mandatory
 {Minimum seconds between spoken lines}
 GlobalVariable Property SSF_Glob_Cooldown Auto Const Mandatory
 
+GameplayOption Property SSF_CombatEnabled Auto Const Mandatory
+GlobalVariable Property SSF_Glob_CombatEnabled Auto Const Mandatory
+GameplayOption Property SSF_CombatCooldown Auto Const Mandatory
+GlobalVariable Property SSF_Glob_CombatCooldown Auto Const Mandatory
+
+GameplayOption Property SSF_HitEnabled Auto Const Mandatory
+GlobalVariable Property SSF_Glob_HitEnabled Auto Const Mandatory
+GameplayOption Property SSF_HitCooldown Auto Const Mandatory
+GlobalVariable Property SSF_Glob_HitCooldown Auto Const Mandatory
+
+GameplayOption Property SSF_VehicleEnabled Auto Const Mandatory
+GlobalVariable Property SSF_Glob_VehicleEnabled Auto Const Mandatory
+GameplayOption Property SSF_VehicleCooldown Auto Const Mandatory
+GlobalVariable Property SSF_Glob_VehicleCooldown Auto Const Mandatory
+
+GameplayOption Property SSF_OxygenEnabled Auto Const Mandatory
+GlobalVariable Property SSF_Glob_OxygenEnabled Auto Const Mandatory
+GameplayOption Property SSF_OxygenCooldown Auto Const Mandatory
+GlobalVariable Property SSF_Glob_OxygenCooldown Auto Const Mandatory
+
+GameplayOption Property SSF_HazardEnabled Auto Const Mandatory
+GlobalVariable Property SSF_Glob_HazardEnabled Auto Const Mandatory
+GameplayOption Property SSF_HazardCooldown Auto Const Mandatory
+GlobalVariable Property SSF_Glob_HazardCooldown Auto Const Mandatory
+
 Event OnQuestInit()
     Setup()
 EndEvent
@@ -34,7 +59,23 @@ Function Setup()
     Sync()
 EndFunction
 
+Function CopyOption(GameplayOption akOption, GlobalVariable akGlobal)
+    If akOption != None && akGlobal != None
+        akGlobal.SetValue(akOption.GetValue())
+    EndIf
+EndFunction
+
 Function Sync()
+    CopyOption(SSF_CombatEnabled, SSF_Glob_CombatEnabled)
+    CopyOption(SSF_CombatCooldown, SSF_Glob_CombatCooldown)
+    CopyOption(SSF_HitEnabled, SSF_Glob_HitEnabled)
+    CopyOption(SSF_HitCooldown, SSF_Glob_HitCooldown)
+    CopyOption(SSF_VehicleEnabled, SSF_Glob_VehicleEnabled)
+    CopyOption(SSF_VehicleCooldown, SSF_Glob_VehicleCooldown)
+    CopyOption(SSF_OxygenEnabled, SSF_Glob_OxygenEnabled)
+    CopyOption(SSF_OxygenCooldown, SSF_Glob_OxygenCooldown)
+    CopyOption(SSF_HazardEnabled, SSF_Glob_HazardEnabled)
+    CopyOption(SSF_HazardCooldown, SSF_Glob_HazardCooldown)
     If SSF_VoiceMode != None && SSF_Glob_VoiceMode != None
         SSF_Glob_VoiceMode.SetValue(SSF_VoiceMode.GetValue())
     EndIf

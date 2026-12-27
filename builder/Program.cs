@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 using System.Text;
 using BuildKit;
 using Mutagen.Bethesda;
@@ -64,7 +64,7 @@ static class Program
             // The Papyrus quest script copies Gameplay Option values into these.
             // -----------------------------------------------------------------
             var globVoiceMode = mod.Globals.AddNew("SSF_Glob_VoiceMode");
-            globVoiceMode.Data = 1f; // default: Generic Female Even-Toned
+            globVoiceMode.Data = 6f; // default: Auto (match player gender)
             var globChance = mod.Globals.AddNew("SSF_Glob_SpeakChance");
             globChance.Data = 100f;
             var globCooldown = mod.Globals.AddNew("SSF_Glob_Cooldown");
@@ -86,8 +86,9 @@ static class Program
                     ("PLAYER VOICE FEMALE", "Use PlayerVoiceFemale01 vanilla lines."),
                     ("PLAYER VOICE MALE", "Use PlayerVoiceMale01 vanilla lines."),
                     ("RANDOM SUPPORTED", "Pick a random supported voice type for each trigger."),
+                    ("AUTO (MATCH PLAYER GENDER)", "Even-toned female or male lines, following your character."),
                 ],
-                defaultIndex: 1);
+                defaultIndex: 6);
 
             var optChance = GameplayOptions.Number(
                 mod,
@@ -103,7 +104,33 @@ static class Program
                 description: "Minimum seconds between spoken lines. 0 means no cooldown.",
                 min: 0, max: 60, step: 1, defaultValue: 5);
 
-            GameplayOptions.Group(mod, "SSF_OptionsGroup", "Say Something, Starfield", [optVoiceMode, optChance, optCooldown]);
+            // Per-trigger toggle and cooldown. Keep in step with kTriggers in the plugin.
+            var groupOptions = new List<IGameplayOptionGetter> { optVoiceMode, optChance, optCooldown };
+            var triggerProps = new List<(string Name, FormKey Target)>();
+            foreach (var (trigger, label, on, seconds) in new[]
+                     {
+                         ("Combat", "Combat lines", true, 30), ("Hit", "Hurt lines", true, 20),
+                         ("Vehicle", "Pilot seat lines", true, 30), ("Oxygen", "Low oxygen lines", true, 45),
+                         ("Hazard", "Hazard lines", false, 60),
+                     })
+            {
+                var enabledGlobal = mod.Globals.AddNew($"SSF_Glob_{trigger}Enabled");
+                enabledGlobal.Data = on ? 1f : 0f;
+                var cooldownGlobal = mod.Globals.AddNew($"SSF_Glob_{trigger}Cooldown");
+                cooldownGlobal.Data = (float)seconds;
+                var enabledOption = GameplayOptions.Bool(mod, $"SSF_{trigger}Enabled", $"Say Something: {label}",
+                    $"Play a voice line for this situation: {label.ToLowerInvariant()}.", on);
+                var cooldownOption = GameplayOptions.Number(mod, $"SSF_{trigger}Cooldown", $"Say Something: {label} cooldown",
+                    "Minimum seconds between lines of this kind.", min: 0, max: 300, step: 5, defaultValue: seconds);
+                groupOptions.Add(enabledOption);
+                groupOptions.Add(cooldownOption);
+                triggerProps.Add(($"SSF_{trigger}Enabled", enabledOption.FormKey));
+                triggerProps.Add(($"SSF_{trigger}Cooldown", cooldownOption.FormKey));
+                triggerProps.Add(($"SSF_Glob_{trigger}Enabled", enabledGlobal.FormKey));
+                triggerProps.Add(($"SSF_Glob_{trigger}Cooldown", cooldownGlobal.FormKey));
+            }
+
+            GameplayOptions.Group(mod, "SSF_OptionsGroup", "Say Something, Starfield", groupOptions);
 
             // -----------------------------------------------------------------
             // SoundMarker (SOUN) records mapped to voice_index.csv.
@@ -160,6 +187,8 @@ static class Program
             script.Properties.Add(ObjectProp("SSF_Glob_VoiceMode", globVoiceMode.FormKey));
             script.Properties.Add(ObjectProp("SSF_Glob_SpeakChance", globChance.FormKey));
             script.Properties.Add(ObjectProp("SSF_Glob_Cooldown", globCooldown.FormKey));
+            foreach (var (name, target) in triggerProps)
+                script.Properties.Add(ObjectProp(name, target));
             adapter.Scripts.Add(script);
             quest.VirtualMachineAdapter = adapter;
 

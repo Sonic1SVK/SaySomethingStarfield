@@ -81,6 +81,11 @@ jobs:
             if ($exports -notmatch "\b$name\b") { throw "Missing export: $name" }
           }
 
+      - name: Check that the compiled script is current
+        run: |
+          $pex = [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes("$PWD/papyrus/SSF_OptionsQuestScript.pex"))
+          if ($pex -notmatch 'SSF_HazardCooldown') { Write-Host '::warning::SSF_OptionsQuestScript.pex is older than the .psc. Recompile it, or the v1.1 options will not sync.' }
+
       - name: Package mod zip
         run: |
           $ErrorActionPreference = 'Stop'

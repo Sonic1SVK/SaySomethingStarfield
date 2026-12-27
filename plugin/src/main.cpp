@@ -4,6 +4,7 @@
 #include "ba2.h"
 
 #include <algorithm>
+#include <array>
 #include <atomic>
 #include <cctype>
 #include <chrono>
@@ -27,7 +28,7 @@
 namespace
 {
     constexpr std::string_view kPluginName = "SaySomethingStarfield";
-    constexpr std::string_view kPluginVersion = "1.0.0";
+    constexpr std::string_view kPluginVersion = "1.1.0";
     constexpr std::string_view kEspName = "SaySomethingStarfield.esm";
 
     // EditorIDs from SaySomethingStarfield.esm
@@ -43,7 +44,29 @@ namespace
         PlayerVoiceFemale = 3,
         PlayerVoiceMale = 4,
         RandomSupported = 5,
+        Auto = 6,  // match the player's gender
     };
+
+    // Menu is the v1.0 trigger. The others come from polling the player on the game thread,
+    // because CommonLibSF has no address for the combat, hit or furniture event sources.
+    enum Trigger : std::size_t { kMenu, kCombat, kHit, kVehicle, kOxygen, kHazard, kTriggerCount };
+
+    struct TriggerInfo
+    {
+        const char* name;  // also the INI key and EditorID stem
+        bool        enabled;
+        int         cooldown;
+    };
+
+    // Hazard is off by default: cold and heat can't be told apart yet, and its value is uncalibrated.
+    constexpr std::array<TriggerInfo, kTriggerCount> kTriggers{ {
+        { "Menu", true, 5 },
+        { "Combat", true, 30 },
+        { "Hit", true, 20 },
+        { "Vehicle", true, 30 },
+        { "Oxygen", true, 45 },
+        { "Hazard", false, 60 },
+    } };
 
     struct VoiceRow
     {
@@ -57,11 +80,13 @@ namespace
     struct Settings
     {
         bool enabled{ true };
-        int voiceMode{ 1 };      // 0..5
+        int voiceMode{ 6 };      // 0..6
         int speakChance{ 100 };  // 0..100
         int cooldownSeconds{ 5 }; // 0..60
         std::string wwiseEventName{ "Dialogue_6_Combat" };
         std::uint32_t wwiseEventIdHex{ 0 }; // optional override
+        std::array<bool, kTriggerCount> triggerEnabled{};
+        std::array<int, kTriggerCount>  triggerCooldown{};
         bool logVerbose{ false };
     };
 
@@ -71,8 +96,9 @@ namespace
         Settings settings;
         std::vector<VoiceRow> rows;
         std::unordered_map<std::string, std::vector<std::size_t>> byVoiceType;
-        std::chrono::steady_clock::time_point lastPlay{};
-        bool hasPlayed{ false };
+        std::array<std::chrono::steady_clock::time_point, kTriggerCount> lastPlay{};
+        std::array<RE::TESGlobal*, kTriggerCount> globEnabled{};
+        std::array<RE::TESGlobal*, kTriggerCount> globTriggerCooldown{};
         std::mt19937 rng{ std::random_device{}() };
         std::atomic<bool> globalsCached{ false };
         RE::TESGlobal* globVoiceMode{ nullptr };
@@ -204,12 +230,17 @@ namespace
         auto iniPath = g_state.dataDir / "SFSE" / "Plugins" / "SaySomethingStarfield.ini";
         auto kv = LoadIni(iniPath);
         g_state.settings.enabled = ParseBool(kv, "Enabled", true);
-        g_state.settings.voiceMode = std::clamp(ParseInt(kv, "VoiceMode", 1), 0, 5);
+        g_state.settings.voiceMode = std::clamp(ParseInt(kv, "VoiceMode", 6), 0, 6);
         g_state.settings.speakChance = std::clamp(ParseInt(kv, "SpeakChance", 100), 0, 100);
         g_state.settings.cooldownSeconds = std::clamp(ParseInt(kv, "CooldownSeconds", 5), 0, 3600);
         g_state.settings.wwiseEventName = ParseString(kv, "WwiseEventName", "Dialogue_6_Combat");
         g_state.settings.wwiseEventIdHex = ParseHexU32(kv, "WwiseEventIDHex", 0);
         g_state.settings.logVerbose = ParseBool(kv, "LogVerbose", false);
+        for (std::size_t i = kCombat; i < kTriggerCount; ++i) {
+            const std::string name = kTriggers[i].name;
+            g_state.settings.triggerEnabled[i] = ParseBool(kv, (name + "Enabled").c_str(), kTriggers[i].enabled);
+            g_state.settings.triggerCooldown[i] = std::clamp(ParseInt(kv, (name + "Cooldown").c_str(), kTriggers[i].cooldown), 0, 3600);
+        }
         REX::INFO("{}: settings loaded (enabled={}, mode={}, chance={}, cooldown={}, event='{}', eventHex=0x{:X}, ini={})",
             kPluginName,
             g_state.settings.enabled,
@@ -296,6 +327,11 @@ namespace
         auto* vc = RE::TESGlobal::LookupByEditorID<RE::TESGlobal>(kGlobSpeakChance);
         auto* cd = RE::TESGlobal::LookupByEditorID<RE::TESGlobal>(kGlobCooldown);
         std::scoped_lock lock(g_state.mtx);
+        for (std::size_t i = kCombat; i < kTriggerCount; ++i) {
+            const std::string stem = std::string("SSF_Glob_") + kTriggers[i].name;
+            g_state.globEnabled[i] = RE::TESGlobal::LookupByEditorID<RE::TESGlobal>(stem + "Enabled");
+            g_state.globTriggerCooldown[i] = RE::TESGlobal::LookupByEditorID<RE::TESGlobal>(stem + "Cooldown");
+        }
         g_state.globVoiceMode = vm;
         g_state.globSpeakChance = vc;
         g_state.globCooldown = cd;
@@ -329,6 +365,7 @@ namespace
         case VoiceMode::MaleEvenToned: return "GenericMaleEvenToned";
         case VoiceMode::PlayerVoiceFemale: return "PlayerVoiceFemale01";
         case VoiceMode::PlayerVoiceMale: return "PlayerVoiceMale01";
+        case VoiceMode::Auto: return IsPlayerFemale() ? "GenericFemaleEvenToned" : "GenericMaleEvenToned";
         case VoiceMode::RandomSupported: {
             static const std::vector<std::string> all = {
                 "GenericFemaleEvenToned", "GenericMaleEvenToned", "PlayerVoiceFemale01", "PlayerVoiceMale01"
@@ -343,24 +380,32 @@ namespace
         }
     }
 
-    bool ShouldTriggerForMenu(std::string_view menuName, int mode)
+    bool CategoryMatches(const std::string& category, Trigger trigger)
     {
-        // Supported triggers per request: BarterMenu, DialogueMenu, DataMenu.
-        if (menuName != "BarterMenu" && menuName != "DialogueMenu" && menuName != "DataMenu") {
-            return false;
+        const auto c = ToLower(category);
+        switch (trigger) {
+        case kCombat: return c == "combat";
+        case kHit: return c == "hit";
+        case kVehicle: return c == "vehicle";
+        case kOxygen: return c == "oxygen";
+        case kHazard: return c == "cold" || c == "heat";
+        default:  // menus take only the conversational categories
+            return c != "combat" && c != "hit" && c != "vehicle" && c != "oxygen" && c != "cold" && c != "heat";
         }
-        if (mode <= 0) return false;
-        return true;
     }
 
-    std::optional<VoiceRow> PickLine(const std::string& voiceType)
+    std::optional<VoiceRow> PickLine(const std::string& voiceType, Trigger trigger)
     {
         std::scoped_lock lock(g_state.mtx);
-        auto it = g_state.byVoiceType.find(ToLower(voiceType));
-        if (it == g_state.byVoiceType.end() || it->second.empty()) return std::nullopt;
-        std::uniform_int_distribution<std::size_t> dist(0, it->second.size() - 1);
-        const auto rowIdx = it->second[dist(g_state.rng)];
-        return g_state.rows[rowIdx];
+        const auto it = g_state.byVoiceType.find(ToLower(voiceType));
+        if (it == g_state.byVoiceType.end()) return std::nullopt;
+        std::vector<std::size_t> matches;
+        for (const auto idx : it->second) {
+            if (CategoryMatches(g_state.rows[idx].category, trigger)) matches.push_back(idx);
+        }
+        if (matches.empty()) return std::nullopt;
+        std::uniform_int_distribution<std::size_t> dist(0, matches.size() - 1);
+        return g_state.rows[matches[dist(g_state.rng)]];
     }
 
     std::optional<std::vector<std::uint8_t>> ReadFileBytes(const std::filesystem::path& path)
@@ -388,9 +433,28 @@ namespace
             return ReadFileBytes(loose);
         }
 
-        // 2) Voice BA2 archives. The patch archive goes first so that it overrides the others.
+        // 2) Voice BA2 archives of the base game and Shattered Space. Patch archives override the others.
         static std::unordered_map<std::string, ba2::Archive> cache;
-        for (const char* name : { "Starfield - VoicesPatch.ba2", "Starfield - Voices01.ba2", "Starfield - Voices02.ba2" }) {
+        static const std::vector<std::string> archives = [&] {
+            std::vector<std::string> found;
+            std::error_code ec;
+            for (std::filesystem::directory_iterator it(dataDir, ec), end; !ec && it != end; it.increment(ec)) {
+                const auto u8 = it->path().filename().u8string();
+                const std::string file(u8.begin(), u8.end());
+                const auto lower = ToLower(file);
+                if (lower.ends_with(".ba2") && lower.find("voices") != std::string::npos &&
+                    (lower.starts_with("starfield - ") || lower.starts_with("shatteredspace - "))) {
+                    found.push_back(file);
+                }
+            }
+            std::stable_sort(found.begin(), found.end(), [](const std::string& l, const std::string& r) {
+                const bool lp = ToLower(l).find("patch") != std::string::npos;
+                const bool rp = ToLower(r).find("patch") != std::string::npos;
+                return lp != rp ? lp : l < r;
+            });
+            return found;
+        }();
+        for (const auto& name : archives) {
             auto it = cache.find(name);
             if (it == cache.end()) {
                 it = cache.emplace(name, ba2::Archive{}).first;
@@ -550,75 +614,136 @@ namespace
         return *worker;
     }
 
-    void TrySpeak(std::string_view menuName)
+    // Game thread only.
+    void TrySpeak(Trigger trigger, std::string_view source)
     {
         Settings s;
-        RE::TESGlobal* gMode = nullptr;
-        RE::TESGlobal* gChance = nullptr;
-        RE::TESGlobal* gCooldown = nullptr;
+        int mode = 0;
+        int chance = 0;
+        int cooldown = 0;
+        bool enabled = false;
         {
             std::scoped_lock lock(g_state.mtx);
             s = g_state.settings;
-            gMode = g_state.globVoiceMode;
-            gChance = g_state.globSpeakChance;
-            gCooldown = g_state.globCooldown;
-        }
-
-        if (!s.enabled) return;
-
-        // Globals override INI when present (Papyrus quest syncs Gameplay Options -> globals).
-        const int mode = gMode ? ReadGlobalInt(gMode, s.voiceMode) : s.voiceMode;
-        const int chance = std::clamp(gChance ? ReadGlobalInt(gChance, s.speakChance) : s.speakChance, 0, 100);
-        const int cooldown = std::clamp(gCooldown ? ReadGlobalInt(gCooldown, s.cooldownSeconds) : s.cooldownSeconds, 0, 3600);
-
-        if (!ShouldTriggerForMenu(menuName, mode)) return;
-
-        {
-            std::scoped_lock lock(g_state.mtx);
-            if (cooldown > 0 && g_state.hasPlayed) {
-                const auto now = std::chrono::steady_clock::now();
-                const auto elapsed = std::chrono::duration_cast<std::chrono::seconds>(now - g_state.lastPlay).count();
-                if (elapsed < cooldown) {
-                    if (s.logVerbose) REX::INFO("{}: cooldown active ({}s < {}s), skipping.", kPluginName, elapsed, cooldown);
-                    return;
-                }
+            // Globals override the INI (the quest script copies Gameplay Options into them).
+            mode = ReadGlobalInt(g_state.globVoiceMode, s.voiceMode);
+            chance = std::clamp(ReadGlobalInt(g_state.globSpeakChance, s.speakChance), 0, 100);
+            if (trigger == kMenu) {
+                enabled = true;
+                cooldown = ReadGlobalInt(g_state.globCooldown, s.cooldownSeconds);
+            } else {
+                enabled = ReadGlobalInt(g_state.globEnabled[trigger], s.triggerEnabled[trigger] ? 1 : 0) != 0;
+                cooldown = ReadGlobalInt(g_state.globTriggerCooldown[trigger], s.triggerCooldown[trigger]);
             }
         }
+        if (!s.enabled || !enabled || mode <= 0) return;
 
-        // Chance roll.
-        {
-            std::scoped_lock lock(g_state.mtx);
-            std::uniform_int_distribution<int> d(1, 100);
-            const int roll = d(g_state.rng);
-            if (roll > chance) {
-                if (s.logVerbose) REX::INFO("{}: chance roll {} > {} ({}), skipping.", kPluginName, roll, chance, menuName);
-                return;
-            }
-        }
-
-        auto voiceType = ResolveVoiceTypeForMode(mode);
+        const auto voiceType = ResolveVoiceTypeForMode(mode);
         if (voiceType.empty()) return;
 
-        // Optional player-sex convenience: if RandomSupported and we want a sensible default, keep random.
-        // If a player-voice mode is selected, it is used as-is. (The menu trigger is the same either way.)
-        (void)IsPlayerFemale();
+        {
+            std::scoped_lock lock(g_state.mtx);
+            const auto now = std::chrono::steady_clock::now();
+            const auto last = g_state.lastPlay[trigger];
+            if (last.time_since_epoch().count() != 0 && now - last < std::chrono::seconds(cooldown)) return;
+            // Event lines also keep a short gap from whatever played last.
+            const auto latest = *std::max_element(g_state.lastPlay.begin(), g_state.lastPlay.end());
+            if (trigger != kMenu && latest.time_since_epoch().count() != 0 && now - latest < std::chrono::seconds(3)) return;
+            std::uniform_int_distribution<int> d(1, 100);
+            if (d(g_state.rng) > chance) return;
+        }
 
-        auto row = PickLine(voiceType);
+        auto row = PickLine(voiceType, trigger);
         if (!row) {
-            REX::WARN("{}: no voice lines found for voice type '{}'.", kPluginName, voiceType);
+            REX::WARN("{}: no '{}' lines for voice type '{}'.", kPluginName, kTriggers[trigger].name, voiceType);
             return;
         }
 
-        REX::INFO("{}: trigger menu='{}' mode={} voiceType='{}' line='{}' wem='{}'",
-            kPluginName, menuName, mode, voiceType, row->dialogue, row->wemPath);
-
-        GetWorker().Submit(std::move(*row));
-
+        REX::INFO("{}: trigger {} ({}) voiceType='{}' line='{}' wem='{}'",
+            kPluginName, kTriggers[trigger].name, source, voiceType, row->dialogue, row->wemPath);
         {
             std::scoped_lock lock(g_state.mtx);
-            g_state.lastPlay = std::chrono::steady_clock::now();
-            g_state.hasPlayed = true;
+            g_state.lastPlay[trigger] = std::chrono::steady_clock::now();
         }
+        GetWorker().Submit(std::move(*row));
+    }
+
+    struct PlayerSample
+    {
+        bool  combat{ false };
+        bool  piloting{ false };
+        float health{ 0 };
+        float healthFraction{ 1 };
+        float oxygenFraction{ 1 };
+        float envDamage{ 0 };
+    };
+
+    std::atomic<bool> g_resetMonitor{ true };
+
+    // Runs on the game thread through SFSE's permanent task.
+    void MonitorPlayer()
+    {
+        static std::chrono::steady_clock::time_point next{};
+        static PlayerSample previous{};
+        static bool hazardWasChanging = false;
+
+        const auto now = std::chrono::steady_clock::now();
+        if (now < next) return;
+        next = now + std::chrono::milliseconds(500);
+
+        auto* player = RE::PlayerCharacter::GetSingleton();
+        auto* values = RE::ActorValue::GetSingleton();
+        if (!player || !player->parentCell || !values || !values->health || !values->oxygen ||
+            !values->carbonDioxide || !values->envDamage) {
+            g_resetMonitor = true;
+            return;
+        }
+
+        PlayerSample current;
+        current.combat = player->IsInCombat();
+        auto* ship = player->GetSpaceship(true);
+        current.piloting = ship && ship->GetSpaceshipPilot() == static_cast<RE::Actor*>(player);
+        current.health = player->GetActorValue(*values->health);
+        const float maxHealth = player->GetPermanentActorValue(*values->health);
+        current.healthFraction = maxHealth > 0 ? current.health / maxHealth : 1.0f;
+        const float maxOxygen = player->GetPermanentActorValue(*values->oxygen);
+        const float oxygen = player->GetActorValue(*values->oxygen);
+        const float carbon = player->GetActorValue(*values->carbonDioxide);
+        current.oxygenFraction = maxOxygen > 0 ? (oxygen - carbon) / maxOxygen : 1.0f;
+        current.envDamage = player->GetActorValue(*values->envDamage);
+
+        static int sampleCount = 0;
+        bool verbose = false;
+        {
+            std::scoped_lock lock(g_state.mtx);
+            verbose = g_state.settings.logVerbose;
+        }
+        if (verbose && ++sampleCount % 10 == 0) {
+            REX::INFO("{}: health={:.0f}/{:.0f} oxygen={:.0f} co2={:.0f} max={:.0f} envDamage={:.1f} combat={} piloting={}",
+                kPluginName, current.health, maxHealth, oxygen, carbon, maxOxygen, current.envDamage, current.combat, current.piloting);
+        }
+
+        // The first sample after a load only sets the baseline.
+        if (g_resetMonitor.exchange(false)) {
+            previous = current;
+            hazardWasChanging = false;
+            return;
+        }
+
+        const bool hazardChanging = std::fabs(current.envDamage - previous.envDamage) > 0.5f;
+        if (current.health < previous.health - 0.5f && current.healthFraction < 0.65f && current.health > 0) {
+            TrySpeak(kHit, "damage");
+        } else if (current.combat && !previous.combat) {
+            TrySpeak(kCombat, "combat started");
+        } else if (current.oxygenFraction < 0.25f && previous.oxygenFraction >= 0.25f) {
+            TrySpeak(kOxygen, "low oxygen");
+        } else if (current.piloting && !previous.piloting) {
+            TrySpeak(kVehicle, "pilot seat");
+        } else if (hazardChanging && !hazardWasChanging) {
+            TrySpeak(kHazard, "environment");
+        }
+        previous = current;
+        hazardWasChanging = hazardChanging;
     }
 
     class MenuOpenCloseHandler : public RE::BSTEventSink<RE::MenuOpenCloseEvent>
@@ -632,9 +757,11 @@ namespace
 
         RE::BSEventNotifyControl ProcessEvent(const RE::MenuOpenCloseEvent& a_event, RE::BSTEventSource<RE::MenuOpenCloseEvent>*) override
         {
-            // We trigger on menu open (not close) for BarterMenu/DialogueMenu/DataMenu.
+            const auto menu = std::string_view(a_event.menuName.c_str());
+            if (menu == "LoadingMenu") {
+                g_resetMonitor = true;
+            }
             if (a_event.opening) {
-                // Cache globals lazily on the game thread (safe here: event sink runs on game thread).
                 bool needsCache = false;
                 {
                     std::scoped_lock lock(g_state.mtx);
@@ -643,9 +770,9 @@ namespace
                 if (needsCache) {
                     CacheGlobals();
                 }
-
-                const auto menu = std::string_view(a_event.menuName.c_str());
-                TrySpeak(menu);
+                if (menu == "BarterMenu" || menu == "DialogueMenu" || menu == "DataMenu") {
+                    TrySpeak(kMenu, menu);
+                }
             }
             return RE::BSEventNotifyControl::kContinue;
         }
@@ -670,6 +797,11 @@ namespace
                 REX::INFO("{}: registered MenuOpenCloseEvent sink (BarterMenu/DialogueMenu/DataMenu).", kPluginName);
             } else {
                 REX::WARN("{}: UI singleton not available; cannot register menu sink.", kPluginName);
+            }
+            if (const auto* tasks = SFSE::GetTaskInterface()) {
+                tasks->AddPermanentTask(MonitorPlayer);
+            } else {
+                REX::WARN("{}: task interface unavailable; only menu triggers will work.", kPluginName);
             }
             break;
         default:
