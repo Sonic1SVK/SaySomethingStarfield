@@ -10,7 +10,7 @@ add_requires("zlib")
 target("SaySomethingStarfield")
     add_rules("commonlibsf.plugin", {
         name = "SaySomethingStarfield",
-        author = "SaySomethingStarfield",
+        author = "Sonic1SVK",
         description = "Player-triggered short vanilla voice lines (Wwise external source) with native Gameplay Options"
     })
     add_packages("zlib")

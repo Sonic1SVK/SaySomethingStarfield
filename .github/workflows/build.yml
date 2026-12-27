@@ -75,7 +75,7 @@ jobs:
           $dll = 'build\windows\x64\release\SaySomethingStarfield.dll'
           if (-not (Test-Path $dll)) { throw "Missing DLL output: $dll" }
           Get-Item $dll | Select-Object FullName, Length
-          $exports = dumpbin /nologo /exports $dll
+          $exports = dumpbin /nologo /exports $dll | Out-String
           $exports
           foreach ($name in 'SFSEPlugin_Version', 'SFSEPlugin_Load') {
             if ($exports -notmatch "\b$name\b") { throw "Missing export: $name" }

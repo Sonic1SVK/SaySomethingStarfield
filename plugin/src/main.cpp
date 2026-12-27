@@ -1,4 +1,4 @@
-﻿#include "SFSE/SFSE.h"
+#include "SFSE/SFSE.h"
 #include "RE/Starfield.h"
 
 #include "ba2.h"
@@ -653,49 +653,6 @@ namespace
     }
 }
 
-extern "C" __declspec(dllexport) constinit auto SFSEPlugin_Version = []() noexcept {
-    SFSE::PluginVersionData v{};
-    v.PluginVersion({ 1, 0, 0, 0 });
-    v.PluginName("SaySomethingStarfield");
-    v.AuthorName("Sonic1SVK");
-    v.UsesAddressLibrary(false);
-    v.UsesStructsPost629(true);
-    v.CompatibleVersions({ SFSE::RUNTIME_LATEST });
-    return v;
-}();
-
-SFSE_PLUGIN_VERSION(
-    []() noexcept {
-        SFSE::PluginVersionData v{};
-        v.PluginVersion({ 1, 0, 0, 0 });
-        v.PluginName("SaySomethingStarfield");
-        v.AuthorName("Sonic1SVK");
-        v.UsesAddressLibrary(false);
-        v.UsesStructsPost629(true);
-        v.CompatibleVersions({ REL::Version{ 1, 16, 244, 0 } });
-        return v;
-    }()
-);
-
-namespace {
-    struct RawSFSEPluginVersionData {
-        std::uint32_t dataVersion{ 1 };
-        std::uint32_t pluginVersion{ (1u << 24) | (0u << 16) | (0u << 4) | 0u };
-        char          pluginName[256]{ "SaySomethingStarfield" };
-        char          author[256]{ "Sonic1SVK" };
-        std::uint32_t addressIndependence{ 1u << 0 }; // signatures / AOBs
-        std::uint32_t structureCompatibility{ 1u << 0 }; // post-1.14.70 structs
-        std::uint32_t compatibleVersions[16]{ 0 };
-        std::uint32_t xseMinimum{ 0 };
-        std::uint32_t reservedNonBreaking{ 0 };
-        std::uint32_t reservedBreaking{ 0 };
-        std::uint8_t  reserved[512]{};
-    };
-    static_assert(sizeof(RawSFSEPluginVersionData) == 1064);
-}
-
-extern "C" __declspec(dllexport) constinit RawSFSEPluginVersionData SFSEPlugin_Version{};
-
 SFSE_PLUGIN_LOAD(const SFSE::LoadInterface* a_sfse)
 {
     SFSE::Init(a_sfse);
@@ -712,7 +669,3 @@ SFSE_PLUGIN_LOAD(const SFSE::LoadInterface* a_sfse)
     REX::INFO("{}: initialized (waiting for DataLoaded).", kPluginName);
     return true;
 }
-
-
-
-
