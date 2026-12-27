@@ -35,6 +35,7 @@ namespace
     constexpr std::string_view kGlobVoiceMode = "SSF_Glob_VoiceMode";
     constexpr std::string_view kGlobSpeakChance = "SSF_Glob_SpeakChance";
     constexpr std::string_view kGlobCooldown = "SSF_Glob_Cooldown";
+    constexpr std::string_view kGlobCombatCounter = "SSF_CombatTriggerCounter";
 
     enum class VoiceMode : int
     {
@@ -104,6 +105,8 @@ namespace
         RE::TESGlobal* globVoiceMode{ nullptr };
         RE::TESGlobal* globSpeakChance{ nullptr };
         RE::TESGlobal* globCooldown{ nullptr };
+        RE::TESGlobal* globCombatCounter{ nullptr };
+        int lastCombatCounter = -1;
         std::filesystem::path dataDir;
     };
 
@@ -326,6 +329,7 @@ namespace
         auto* vm = RE::TESGlobal::LookupByEditorID<RE::TESGlobal>(kGlobVoiceMode);
         auto* vc = RE::TESGlobal::LookupByEditorID<RE::TESGlobal>(kGlobSpeakChance);
         auto* cd = RE::TESGlobal::LookupByEditorID<RE::TESGlobal>(kGlobCooldown);
+        auto* cc = RE::TESGlobal::LookupByEditorID<RE::TESGlobal>(kGlobCombatCounter);
         std::scoped_lock lock(g_state.mtx);
         for (std::size_t i = kCombat; i < kTriggerCount; ++i) {
             const std::string stem = std::string("SSF_Glob_") + kTriggers[i].name;
@@ -335,7 +339,8 @@ namespace
         g_state.globVoiceMode = vm;
         g_state.globSpeakChance = vc;
         g_state.globCooldown = cd;
-        g_state.globalsCached = (vm || vc || cd);
+        g_state.globCombatCounter = cc;
+        g_state.globalsCached = (vm || vc || cd || cc);
         REX::INFO("{}: globals cached (VoiceMode={}, Chance={}, Cooldown={})",
             kPluginName,
             vm ? std::to_string(vm->GetValue()) : std::string("missing"),
@@ -742,6 +747,22 @@ namespace
         } else if (hazardChanging && !hazardWasChanging) {
             TrySpeak(kHazard, "environment");
         }
+        // Poll the SSF_CombatTriggerCounter TESGlobal (incremented by the
+        // Papyrus quest when the player enters combat) to trigger the
+        // Combat line. This is the routed path for combat starts.
+        {
+            int counter = -1;
+            {
+                std::scoped_lock lock(g_state.mtx);
+                if (g_state.globCombatCounter) counter = ReadGlobalInt(g_state.globCombatCounter, -1);
+            }
+            if (counter > g_state.lastCombatCounter) {
+                g_state.lastCombatCounter = counter;
+                if (counter > 0) {
+                    TrySpeak(kCombat, "combat started");
+                }
+            }
+        }
         previous = current;
         hazardWasChanging = hazardChanging;
     }
@@ -778,37 +799,6 @@ namespace
         }
     };
 
-    class CombatEventHandler : public RE::BSTEventSink<RE::TESCombatEvent>
-    {
-    public:
-        static CombatEventHandler* GetSingleton()
-        {
-            static CombatEventHandler singleton;
-            return &singleton;
-        }
-
-        RE::BSEventNotifyControl ProcessEvent(const RE::TESCombatEvent& a_event, RE::BSTEventSource<RE::TESCombatEvent>*) override
-        {
-            // Only "enters combat" transitions (state == kCombat).
-            if (a_event.state != RE::ACTOR_COMBAT_STATE::kCombat) {
-                return RE::BSEventNotifyControl::kContinue;
-            }
-            auto* player = RE::PlayerCharacter::GetSingleton();
-            if (!player) {
-                return RE::BSEventNotifyControl::kContinue;
-            }
-            // Direction fix: when an enemy attacks the player, the enemy is the
-            // source and the player is the target (or vice versa). Trigger the
-            // Combat trigger when either side is the player.
-            bool touchesPlayer = (a_event.source && a_event.source.get() == player) ||
-                                 (a_event.target && a_event.target.get() == player);
-            if (touchesPlayer) {
-                TrySpeak(kCombat, "combat started");
-            }
-            return RE::BSEventNotifyControl::kContinue;
-        }
-    };
-
     void OnMessage(SFSE::MessagingInterface::Message* a_msg)
     {
         if (!a_msg) return;
@@ -828,10 +818,6 @@ namespace
                 REX::INFO("{}: registered MenuOpenCloseEvent sink (BarterMenu/DialogueMenu/DataMenu).", kPluginName);
             } else {
                 REX::WARN("{}: UI singleton not available; cannot register menu sink.", kPluginName);
-            }
-            if (auto* combatSource = RE::TESCombatEvent::GetEventSource()) {
-                combatSource->RegisterSink(CombatEventHandler::GetSingleton());
-                REX::INFO("{}: registered TESCombatEvent sink (player involvement check).", kPluginName);
             }
             if (const auto* tasks = SFSE::GetTaskInterface()) {
                 tasks->AddPermanentTask(MonitorPlayer);

@@ -14,6 +14,7 @@ GlobalVariable Property SSF_Glob_SpeakChance Auto Const Mandatory
 GameplayOption Property SSF_CooldownSeconds Auto Const Mandatory
 {Minimum seconds between spoken lines}
 GlobalVariable Property SSF_Glob_Cooldown Auto Const Mandatory
+GlobalVariable Property SSF_CombatTriggerCounter Auto Const Mandatory
 
 GameplayOption Property SSF_CombatEnabled Auto Const Mandatory
 GlobalVariable Property SSF_Glob_CombatEnabled Auto Const Mandatory
@@ -56,7 +57,20 @@ EndEvent
 Function Setup()
     RegisterForGameplayOptionChangedEvent()
     RegisterForRemoteEvent(Game.GetPlayer(), "OnPlayerLoadGame")
+    RegisterForRemoteEvent(Game.GetPlayer(), "OnCombatStateChanged")
     Sync()
+EndFunction
+
+Event Actor.OnCombatStateChanged(Actor akSender, Actor akTarget, int aeCombatState)
+    If aeCombatState == 1
+        IncrementCombatTriggerCounter()
+    EndIf
+EndEvent
+
+Function IncrementCombatTriggerCounter()
+    If SSF_CombatTriggerCounter != None
+        SSF_CombatTriggerCounter.SetValue(SSF_CombatTriggerCounter.GetValue() + 1)
+    EndIf
 EndFunction
 
 Function CopyOption(GameplayOption akOption, GlobalVariable akGlobal)

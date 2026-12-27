@@ -69,6 +69,8 @@ static class Program
             globChance.Data = 100f;
             var globCooldown = mod.Globals.AddNew("SSF_Glob_Cooldown");
             globCooldown.Data = 5f;
+            var globCombatCounter = mod.Globals.AddNew("SSF_CombatTriggerCounter");
+            globCombatCounter.Data = 0f;
 
             // -----------------------------------------------------------------
             // Gameplay Options (native Settings > Gameplay Options).
@@ -187,6 +189,7 @@ static class Program
             script.Properties.Add(ObjectProp("SSF_Glob_VoiceMode", globVoiceMode.FormKey));
             script.Properties.Add(ObjectProp("SSF_Glob_SpeakChance", globChance.FormKey));
             script.Properties.Add(ObjectProp("SSF_Glob_Cooldown", globCooldown.FormKey));
+            script.Properties.Add(ObjectProp("SSF_CombatTriggerCounter", globCombatCounter.FormKey));
             foreach (var (name, target) in triggerProps)
                 script.Properties.Add(ObjectProp(name, target));
             adapter.Scripts.Add(script);
