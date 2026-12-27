@@ -653,6 +653,17 @@ namespace
     }
 }
 
+extern "C" __declspec(dllexport) constinit auto SFSEPlugin_Version = []() noexcept {
+    SFSE::PluginVersionData v{};
+    v.PluginVersion({ 1, 0, 0, 0 });
+    v.PluginName("SaySomethingStarfield");
+    v.AuthorName("Sonic1SVK");
+    v.UsesAddressLibrary(false);
+    v.UsesStructsPost629(true);
+    v.CompatibleVersions({ SFSE::RUNTIME_LATEST });
+    return v;
+}();
+
 SFSE_PLUGIN_LOAD(const SFSE::LoadInterface* a_sfse)
 {
     SFSE::Init(a_sfse);
@@ -669,4 +680,5 @@ SFSE_PLUGIN_LOAD(const SFSE::LoadInterface* a_sfse)
     REX::INFO("{}: initialized (waiting for DataLoaded).", kPluginName);
     return true;
 }
+
 
