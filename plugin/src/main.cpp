@@ -664,6 +664,19 @@ extern "C" __declspec(dllexport) constinit auto SFSEPlugin_Version = []() noexce
     return v;
 }();
 
+SFSE_PLUGIN_VERSION(
+    []() noexcept {
+        SFSE::PluginVersionData v{};
+        v.PluginVersion({ 1, 0, 0, 0 });
+        v.PluginName("SaySomethingStarfield");
+        v.AuthorName("Sonic1SVK");
+        v.UsesAddressLibrary(false);
+        v.UsesStructsPost629(true);
+        v.CompatibleVersions({ REL::Version{ 1, 16, 244, 0 } });
+        return v;
+    }()
+);
+
 SFSE_PLUGIN_LOAD(const SFSE::LoadInterface* a_sfse)
 {
     SFSE::Init(a_sfse);
@@ -680,5 +693,6 @@ SFSE_PLUGIN_LOAD(const SFSE::LoadInterface* a_sfse)
     REX::INFO("{}: initialized (waiting for DataLoaded).", kPluginName);
     return true;
 }
+
 
 
