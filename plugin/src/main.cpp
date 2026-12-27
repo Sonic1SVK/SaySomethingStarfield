@@ -519,7 +519,7 @@ namespace
     }
 
     // Shipped event with an External_Source slot, in a bank that is already loaded.
-    constexpr const char* kFallbackeventName = (category == TriggerCategory::kVehicle) ? "Dialogue_7_ShipIntercom_Local_With_Player_NoOcc" : "Dialogue_6_Combat";  // 0x5DE4F1F3
+    constexpr const char* kFallbackEventName = "Dialogue_6_Combat";  // 0x5DE4F1F3
 
     // Codec from the .wem's RIFF 'fmt ' tag: 0xFFFE = Wwise PCM, otherwise Wwise Vorbis.
     RE::BGSAudio::AkCodecID DeriveWemCodec(const std::vector<std::uint8_t>& wem)
@@ -949,5 +949,4 @@ SFSE_PLUGIN_LOAD(const SFSE::LoadInterface* a_sfse)
     REX::INFO("{}: initialized (waiting for DataLoaded).", kPluginName);
     return true;
 }
-
 
