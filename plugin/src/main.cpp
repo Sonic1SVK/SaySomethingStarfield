@@ -778,6 +778,37 @@ namespace
         }
     };
 
+    class CombatEventHandler : public RE::BSTEventSink<RE::TESCombatEvent>
+    {
+    public:
+        static CombatEventHandler* GetSingleton()
+        {
+            static CombatEventHandler singleton;
+            return &singleton;
+        }
+
+        RE::BSEventNotifyControl ProcessEvent(const RE::TESCombatEvent& a_event, RE::BSTEventSource<RE::TESCombatEvent>*) override
+        {
+            // Only "enters combat" transitions (state == kCombat).
+            if (a_event.state != RE::ACTOR_COMBAT_STATE::kCombat) {
+                return RE::BSEventNotifyControl::kContinue;
+            }
+            auto* player = RE::PlayerCharacter::GetSingleton();
+            if (!player) {
+                return RE::BSEventNotifyControl::kContinue;
+            }
+            // Direction fix: when an enemy attacks the player, the enemy is the
+            // source and the player is the target (or vice versa). Trigger the
+            // Combat trigger when either side is the player.
+            bool touchesPlayer = (a_event.source && a_event.source.get() == player) ||
+                                 (a_event.target && a_event.target.get() == player);
+            if (touchesPlayer) {
+                TrySpeak(kCombat, "combat started");
+            }
+            return RE::BSEventNotifyControl::kContinue;
+        }
+    };
+
     void OnMessage(SFSE::MessagingInterface::Message* a_msg)
     {
         if (!a_msg) return;
@@ -797,6 +828,10 @@ namespace
                 REX::INFO("{}: registered MenuOpenCloseEvent sink (BarterMenu/DialogueMenu/DataMenu).", kPluginName);
             } else {
                 REX::WARN("{}: UI singleton not available; cannot register menu sink.", kPluginName);
+            }
+            if (auto* combatSource = RE::TESCombatEvent::GetEventSource()) {
+                combatSource->RegisterSink(CombatEventHandler::GetSingleton());
+                REX::INFO("{}: registered TESCombatEvent sink (player involvement check).", kPluginName);
             }
             if (const auto* tasks = SFSE::GetTaskInterface()) {
                 tasks->AddPermanentTask(MonitorPlayer);
