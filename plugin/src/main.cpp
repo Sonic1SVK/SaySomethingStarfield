@@ -859,6 +859,36 @@ namespace
     std::atomic<bool> g_resetMonitor{ true };
 
     // Runs on the game thread through SFSE's permanent task.
+    static bool LooksLikeGroundVehicle(const RE::TESObjectREFR* ref)
+    {
+        if (!ref) return false;
+        auto check = [](std::string_view sv) {
+            std::string s(sv);
+            for (auto& c : s) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+            return s.find("rev8") != std::string::npos ||
+                   s.find("rev-8") != std::string::npos ||
+                   s.find("buggy") != std::string::npos ||
+                   s.find("deimog") != std::string::npos ||
+                   s.find("moonjumper") != std::string::npos ||
+                   s.find("rover") != std::string::npos ||
+                   s.find("vehicle") != std::string::npos;
+        };
+        if (const char* edid = ref->GetFormEditorID(); edid && check(edid)) return true;
+        const auto base = ref->GetBaseObject();
+        if (const auto* baseObj = base.get()) {
+            if (const char* edid = baseObj->GetFormEditorID(); edid && check(edid)) return true;
+        }
+        return false;
+    }
+
+    static void ScheduleVehicleTrigger(const char* reason)
+    {
+        std::scoped_lock lock(g_state.mtx);
+        g_state.pendingVehicleDelay = true;
+        g_state.pendingVehicleFire = std::chrono::steady_clock::now() + std::chrono::milliseconds(3200);
+        REX::INFO("{}: Vehicle trigger scheduled ({})", kPluginName, reason);
+    }
+
     void MonitorPlayer()
     {
         static std::chrono::steady_clock::time_point next{};
@@ -1044,41 +1074,6 @@ namespace
         hazardWasChanging = hazardChanging;
     }
 
-    static bool LooksLikeGroundVehicle(const RE::TESObjectREFR* ref)
-    {
-        if (!ref) return false;
-        auto check = [](std::string_view sv) {
-            std::string s(sv);
-            for (auto& c : s) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
-            return s.find("rev8") != std::string::npos ||
-                   s.find("rev-8") != std::string::npos ||
-                   s.find("buggy") != std::string::npos ||
-                   s.find("deimog") != std::string::npos ||
-                   s.find("moonjumper") != std::string::npos ||
-                   s.find("rover") != std::string::npos ||
-                   s.find("vehicle") != std::string::npos;
-        };
-        if (const char* edid = ref->GetFormEditorID(); edid && check(edid)) return true;
-        if (auto* base = ref->GetBaseObject()) {
-            if (const char* edid = base->GetFormEditorID(); edid && check(edid)) return true;
-            if (auto* full = base->As<RE::TESFullName>()) {
-                if (const char* nm = full->GetFullName(); nm && check(nm)) return true;
-            }
-        }
-        if (auto* full = ref->As<RE::TESFullName>()) {
-            if (const char* nm = full->GetFullName(); nm && check(nm)) return true;
-        }
-        return false;
-    }
-
-    static void ScheduleVehicleTrigger(const char* reason)
-    {
-        std::scoped_lock lock(g_state.mtx);
-        g_state.pendingVehicleDelay = true;
-        g_state.pendingVehicleFire = std::chrono::steady_clock::now() + std::chrono::milliseconds(3200);
-        REX::INFO("{}: Vehicle trigger scheduled ({})", kPluginName, reason);
-    }
-
     class ActivateEventSink : public RE::BSTEventSink<RE::TESActivateEvent>
     {
     public:
@@ -1221,6 +1216,14 @@ namespace
                 REX::INFO("{}: registered MenuOpenCloseEvent sink (BarterMenu/DialogueMenu/DataMenu).", kPluginName);
             } else {
                 REX::WARN("{}: UI singleton not available; cannot register menu sink.", kPluginName);
+            }
+            if (auto* src = RE::TESActivateEvent::GetEventSource()) {
+                src->RegisterSink(ActivateEventSink::GetSingleton());
+                REX::INFO("{}: registered TESActivateEvent sink (REV-8/vehicle).", kPluginName);
+            }
+            if (auto* src = RE::TESCombatEvent::GetEventSource()) {
+                src->RegisterSink(CombatEventSink::GetSingleton());
+                REX::INFO("{}: registered TESCombatEvent sink.", kPluginName);
             }
             if (auto* holder = RE::ScriptEventSourceHolder::GetSingleton()) {
                 holder->AddEventSink<RE::TESActivateEvent>(ActivateEventSink::GetSingleton());
