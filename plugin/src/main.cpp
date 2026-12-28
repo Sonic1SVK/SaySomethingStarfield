@@ -78,6 +78,8 @@ namespace
         std::string voiceType;
         std::string wemPath;
         std::string dialogue;
+        std::uint32_t eventId{ 0 };   // 0 = use configured event from settings
+        std::uint64_t gameObject{ 0 }; // 0 = use kPlayerGameObject default
     };
 
     struct Settings
@@ -110,7 +112,7 @@ namespace
         RE::TESGlobal* globCooldown{ nullptr };
         RE::TESGlobal* globCombatCounter{ nullptr };
         RE::TESGlobal* globVolumeGlobal{ nullptr };
-        RE::TESGlobal* globEnabled{ nullptr };  // master SSF_Enabled
+        RE::TESGlobal* globMasterEnabled{ nullptr };  // master SSF_Enabled
         int lastCombatCounter = -1;
         std::string menuFilter;
         bool pendingMenuDelay{ false };
@@ -355,7 +357,7 @@ namespace
         g_state.globCooldown = cd;
         g_state.globCombatCounter = cc;
         g_state.globVolumeGlobal = vg;
-        g_state.globEnabled = ge;
+        g_state.globMasterEnabled = ge;
         g_state.globalsCached = (vm || vc || cd || cc || vg || ge);
         REX::INFO("{}: globals cached (VoiceMode={}, Chance={}, Cooldown={})",
             kPluginName,
@@ -717,7 +719,7 @@ namespace
             std::scoped_lock lock(g_state.mtx);
             s = g_state.settings;
             // Globals override the INI (the quest script copies Gameplay Options into them).
-            masterEnabled = ReadGlobalInt(g_state.globEnabled, 1) != 0;
+            masterEnabled = ReadGlobalInt(g_state.globMasterEnabled, 1) != 0;
             mode = ReadGlobalInt(g_state.globVoiceMode, s.voiceMode);
             chance = std::clamp(ReadGlobalInt(g_state.globSpeakChance, s.speakChance), 0, 100);
             if (trigger == kMenu) {
@@ -755,7 +757,7 @@ namespace
         if (overrideEventId != 0) row->eventId = overrideEventId;
         if (overrideGameObject != 0) row->gameObject = overrideGameObject;
 
-        REX::INFO("{}: trigger {} ({}) voiceType='{}' line='{}' wem='{}' eventId=0x{:X} gameObject=0x{:X}",
+        REX::INFO("{}: trigger {} ({}) voiceType='{}' line='{}' wem='{}' eventId={} gameObject={}",
             kPluginName, kTriggers[trigger].name, source, voiceType, row->dialogue, row->wemPath,
             row->eventId, row->gameObject);
         {
