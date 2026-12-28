@@ -790,7 +790,6 @@ Starfield.esm,Combat,GenericMaleEvenToned,sound/voice/starfield.esm/genericmalee
 Starfield.esm,Combat,GenericMaleEvenToned,sound/voice/starfield.esm/genericmaleeventoned/006c9353.wem,We're under attack!
 Starfield.esm,Combat,GenericMaleEvenToned,sound/voice/starfield.esm/genericmaleeventoned/00eb9fea.wem,We're under attack!
 Starfield.esm,Combat,GenericMaleEvenToned,sound/voice/starfield.esm/genericmaleeventoned/00663cc4.wem,Weapons free!
-Starfield.esm,Vehicle,GenericMaleEvenToned,sound/voice/starfield.esm/genericmaleeventoned/00e0a50f.wem,"Come on, let's get out of here."
 Starfield.esm,Thank you,GenericMaleOld,sound/voice/starfield.esm/genericmaleold/00935541.wem,Thank you...
 Starfield.esm,Appreciate it,GenericMaleOld,sound/voice/starfield.esm/genericmaleold/00c9c1b8.wem,I'd appreciate that.
 Starfield.esm,See you,GenericMaleOld,sound/voice/starfield.esm/genericmaleold/0071f543.wem,See you around.
@@ -926,8 +925,13 @@ Starfield.esm,Hit,GenericMaleEvenToned,sound/soundbanks/51660010.wem,Pain grunt
 Starfield.esm,Just a second,GenericFemaleEvenToned,sound/voice/starfield.esm/genericfemaleeventoned/00b7f776.wem,"Here, let me see that..."
 Starfield.esm,Just a second,GenericFemaleEvenToned,sound/voice/starfield.esm/genericfemaleeventoned/00a85aee.wem,"Give me a second, I'm thinking about it."
 Starfield.esm,Just a second,GenericFemaleEvenToned,sound/voice/starfield.esm/genericfemaleeventoned/0065af99.wem,"Okay, I get it. I just need a second to think."
-Starfield.esm,Vehicle,GenericFemaleEvenToned,sound/voice/starfield.esm/genericfemaleeventoned/0081890d.wem,I'm ready to go.
-Starfield.esm,Vehicle,GenericFemaleEvenToned,sound/voice/starfield.esm/genericfemaleeventoned/00a23a09.wem,I'm ready to go whenever you are.
-Starfield.esm,Vehicle,GenericFemaleEvenToned,sound/voice/starfield.esm/genericfemaleeventoned/00035685.wem,Course marked. Ready to move.
-Starfield.esm,Vehicle,GenericFemaleEvenToned,sound/voice/starfield.esm/genericfemaleeventoned/00c7d687.wem,Great! I'm ready to go.
-Starfield.esm,Vehicle,GenericFemaleEvenToned,sound/voice/starfield.esm/genericfemaleeventoned/00b9833e.wem,Ready for jump.
+Starfield.esm,Vehicle,GenericFemaleEvenToned,sound/voice/starfield.esm/genericfemaleeventoned/00b0350f.wem,Takeoff initiated, Captain.
+Starfield.esm,Vehicle,GenericFemaleEvenToned,sound/voice/starfield.esm/genericfemaleeventoned/001776f4.wem,We have liftoff.
+Starfield.esm,Vehicle,GenericFemaleEvenToned,sound/voice/starfield.esm/genericfemaleeventoned/003a0909.wem,Establishing orbit now, Captain.
+Starfield.esm,Vehicle,GenericFemaleEvenToned,sound/voice/starfield.esm/genericfemaleeventoned/001db093.wem,Slipping into orbit, Captain.
+Starfield.esm,Vehicle,GenericFemaleEvenToned,sound/voice/starfield.esm/genericfemaleeventoned/007daf1c.wem,Orbital course locked in, Captain.
+Starfield.esm,Vehicle,GenericMaleEvenToned,sound/voice/starfield.esm/genericmaleeventoned/00b0350f.wem,Takeoff initiated, Captain.
+Starfield.esm,Vehicle,GenericMaleEvenToned,sound/voice/starfield.esm/genericmaleeventoned/001776f4.wem,We have liftoff.
+Starfield.esm,Vehicle,GenericMaleEvenToned,sound/voice/starfield.esm/genericmaleeventoned/003a0909.wem,Establishing orbit now, Captain.
+Starfield.esm,Vehicle,GenericMaleEvenToned,sound/voice/starfield.esm/genericmaleeventoned/001db093.wem,Slipping into orbit, Captain.
+Starfield.esm,Vehicle,GenericMaleEvenToned,sound/voice/starfield.esm/genericmaleeventoned/007daf1c.wem,Orbital course locked in, Captain.

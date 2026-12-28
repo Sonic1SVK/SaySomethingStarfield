@@ -28,7 +28,7 @@
 namespace
 {
     constexpr std::string_view kPluginName = "SaySomethingStarfield";
-    constexpr std::string_view kPluginVersion = "1.2.9";
+    constexpr std::string_view kPluginVersion = "1.3.0";
     constexpr std::string_view kEspName = "SaySomethingStarfield.esm";
 
     // EditorIDs from SaySomethingStarfield.esm
@@ -883,9 +883,16 @@ namespace
 
     static void ScheduleVehicleTrigger(const char* reason)
     {
+        static std::chrono::steady_clock::time_point lastSchedule{};
+        const auto now = std::chrono::steady_clock::now();
         std::scoped_lock lock(g_state.mtx);
+        if (lastSchedule.time_since_epoch().count() != 0 && now - lastSchedule < std::chrono::seconds(5)) {
+            REX::INFO("{}: Vehicle trigger suppressed (duplicate within 5s, reason={})", kPluginName, reason);
+            return;
+        }
+        lastSchedule = now;
         g_state.pendingVehicleDelay = true;
-        g_state.pendingVehicleFire = std::chrono::steady_clock::now() + std::chrono::milliseconds(3200);
+        g_state.pendingVehicleFire = now + std::chrono::milliseconds(3200);
         REX::INFO("{}: Vehicle trigger scheduled ({})", kPluginName, reason);
     }
 
