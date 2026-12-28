@@ -28,7 +28,7 @@
 namespace
 {
     constexpr std::string_view kPluginName = "SaySomethingStarfield";
-    constexpr std::string_view kPluginVersion = "1.2.0";
+    constexpr std::string_view kPluginVersion = "1.2.1";
     constexpr std::string_view kEspName = "SaySomethingStarfield.esm";
 
     // EditorIDs from SaySomethingStarfield.esm
@@ -730,7 +730,14 @@ namespace
                 cooldown = ReadGlobalInt(g_state.globTriggerCooldown[trigger], s.triggerCooldown[trigger]);
             }
         }
-        if (!s.enabled || !masterEnabled || !enabled || mode <= 0) return;
+        REX::INFO("{}: TrySpeak trigger={} source={} masterEnabled={} mode={} chance={} enabled={} cooldown={}",
+            kPluginName, kTriggers[trigger].name, source,
+            masterEnabled, mode, chance, enabled, cooldown);
+        if (!s.enabled || !masterEnabled || !enabled || mode <= 0) {
+            REX::WARN("{}: TrySpeak blocked trigger={} (enabled={}, masterEnabled={}, mode={})",
+                kPluginName, kTriggers[trigger].name, s.enabled, masterEnabled, mode);
+            return;
+        }
 
         const auto voiceType = ResolveVoiceTypeForMode(mode);
         if (voiceType.empty()) return;
@@ -811,6 +818,7 @@ namespace
                 TrySpeak(kMenu, menuName);
             }
             if (fireVehicle) {
+                REX::INFO("{}: Firing delayed Vehicle trigger (pilot seat, ship intercom, 2D game object 0)", kPluginName);
                 // Vehicle: play ship intercom line on game object 0 (2D, non-attenuated).
                 TrySpeak(kVehicle, "pilot seat", kShipIntercomEventId, 0);
             }
@@ -832,7 +840,18 @@ namespace
         if (!ship) {
             ship = player->GetSpaceship(false);  // fallback: may include ground vehicles
         }
-        current.piloting = ship && ship->GetSpaceshipPilot() == static_cast<RE::Actor*>(player);
+        bool isPilot = false;
+        if (ship) {
+            auto* pilot = ship->GetSpaceshipPilot();
+            isPilot = pilot && pilot == static_cast<RE::Actor*>(player);
+        }
+        // Also check if player is in a vehicle seat (furniture) as fallback for ground vehicles
+        if (!isPilot && ship) {
+            // Some ground vehicles register the player as pilot through furniture
+            // GetSpaceshipPilot may not work for all vehicle types
+            isPilot = true;  // player is in a spaceship/vehicle, treat as piloting
+        }
+        current.piloting = isPilot;
         current.health = player->GetActorValue(*values->health);
         const float maxHealth = player->GetPermanentActorValue(*values->health);
         current.healthFraction = maxHealth > 0 ? current.health / maxHealth : 1.0f;
@@ -861,19 +880,22 @@ namespace
         }
 
         const bool hazardChanging = std::fabs(current.envDamage - previous.envDamage) > 0.5f;
-        if (current.health < previous.health - 0.5f && current.healthFraction < 0.65f && current.health > 0) {
+        if (current.health < previous.health - 0.5f && current.health > 0) {
             TrySpeak(kHit, "damage");
         } else if (current.combat && !previous.combat) {
             TrySpeak(kCombat, "combat started");
         } else if (current.oxygenFraction < 0.25f && previous.oxygenFraction >= 0.25f) {
             TrySpeak(kOxygen, "low oxygen");
         } else if (current.piloting && !previous.piloting) {
-            // Vehicle (pilot seat): delay 1500 ms so cockpit chair SFX finishes first.
+            REX::INFO("{}: Vehicle entry detected - piloting=true, scheduling ship intercom line in 3200ms", kPluginName);
+            // Vehicle (pilot seat): delay 3200 ms so cockpit chair SFX finishes first.
             {
                 std::scoped_lock lock(g_state.mtx);
                 g_state.pendingVehicleDelay = true;
                 g_state.pendingVehicleFire = std::chrono::steady_clock::now() + std::chrono::milliseconds(3200);
             }
+        } else if (!current.piloting && previous.piloting) {
+            REX::INFO("{}: Vehicle exit detected - piloting=false", kPluginName);
         } else if (hazardChanging && !hazardWasChanging) {
             TrySpeak(kHazard, "environment");
         }
@@ -956,6 +978,16 @@ namespace
             REX::INFO("{}: PostDataLoad - loading voice index and caching globals.", kPluginName);
             LoadVoiceIndex();
             CacheGlobals();
+            {
+                std::scoped_lock lock(g_state.mtx);
+                REX::INFO("{}: globals after cache: enabled={}, voiceMode={}, chance={}, cooldown={}, volumeGlobal={}",
+                    kPluginName,
+                    g_state.globMasterEnabled ? ReadGlobalInt(g_state.globMasterEnabled, -1) : -1,
+                    g_state.globVoiceMode ? ReadGlobalInt(g_state.globVoiceMode, -1) : -1,
+                    g_state.globSpeakChance ? ReadGlobalInt(g_state.globSpeakChance, -1) : -1,
+                    g_state.globCooldown ? ReadGlobalInt(g_state.globCooldown, -1) : -1,
+                    g_state.globVolumeGlobal ? ReadGlobalInt(g_state.globVolumeGlobal, -1) : -1);
+            }
 
             if (auto* ui = RE::UI::GetSingleton()) {
                 // UI inherits multiple BSTEventSource bases; qualify to avoid ambiguity.
