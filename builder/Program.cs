@@ -75,6 +75,8 @@ static class Program
             globVehicleCounter.Data = 0f;
             var globVolumeGlobal = mod.Globals.AddNew("SSF_VolumeGlobal");
             globVolumeGlobal.Data = 120f; // default: 120%
+            var globClearLog = mod.Globals.AddNew("SSF_Glob_ClearLog");
+            globClearLog.Data = 0f;
             var globEnabled = mod.Globals.AddNew("SSF_Glob_Enabled");
             globEnabled.Data = 1f; // default: enabled
 
@@ -125,6 +127,13 @@ static class Program
                 name: "Say Something: Volume",
                 description: "Playback volume in percent (10-200).",
                 min: 10, max: 200, step: 10, defaultValue: 120);
+
+            var optClearLog = GameplayOptions.Bool(
+                mod,
+                editorId: "SSF_ClearLog",
+                name: "Say Something: Clear Log File",
+                description: "Toggle ON to clear the log file, then it resets to OFF. Log path: Documents\\My Games\\Starfield\\SFSE\\Logs\\SaySomethingStarfield.log",
+                defaultOn: false);
 
             // Per-trigger toggle and cooldown. Keep in step with kTriggers in the plugin.
             var groupOptions = new List<IGameplayOptionGetter> { optEnabled, optVoiceMode, optChance, optCooldown, optVolume };
@@ -212,7 +221,9 @@ static class Program
             script.Properties.Add(ObjectProp("SSF_Glob_SpeakChance", globChance.FormKey));
             script.Properties.Add(ObjectProp("SSF_Glob_Cooldown", globCooldown.FormKey));
             script.Properties.Add(ObjectProp("SSF_Volume", optVolume.FormKey));
+            script.Properties.Add(ObjectProp("SSF_ClearLog", optClearLog.FormKey));
             script.Properties.Add(ObjectProp("SSF_VolumeGlobal", globVolumeGlobal.FormKey));
+            script.Properties.Add(ObjectProp("SSF_Glob_ClearLog", globClearLog.FormKey));
             script.Properties.Add(ObjectProp("SSF_CombatTriggerCounter", globCombatCounter.FormKey));
             script.Properties.Add(ObjectProp("SSF_VehicleTriggerCounter", globVehicleCounter.FormKey));
             foreach (var (name, target) in triggerProps)

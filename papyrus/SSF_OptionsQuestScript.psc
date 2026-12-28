@@ -21,9 +21,13 @@ GlobalVariable Property SSF_Glob_Cooldown Auto Const Mandatory
 GlobalVariable Property SSF_CombatTriggerCounter Auto Const Mandatory
 GlobalVariable Property SSF_VehicleTriggerCounter Auto Const Mandatory
 GlobalVariable Property SSF_VolumeGlobal Auto Const Mandatory
+GlobalVariable Property SSF_Glob_ClearLog Auto Const Mandatory
 
 GameplayOption Property SSF_Volume Auto Const Mandatory
 {Playback volume in percent (10-200).}
+
+GameplayOption Property SSF_ClearLog Auto Const Mandatory
+{Toggle ON to clear SaySomethingStarfield.log (resets to OFF automatically).}
 
 GameplayOption Property SSF_CombatEnabled Auto Const Mandatory
 GlobalVariable Property SSF_Glob_CombatEnabled Auto Const Mandatory
@@ -130,5 +134,8 @@ Function Sync()
     EndIf
     If SSF_Volume != None && SSF_VolumeGlobal != None
         SSF_VolumeGlobal.SetValue(SSF_Volume.GetValue())
+    EndIf
+    If SSF_ClearLog != None && SSF_Glob_ClearLog != None
+        SSF_Glob_ClearLog.SetValue(SSF_ClearLog.GetValue())
     EndIf
 EndFunction

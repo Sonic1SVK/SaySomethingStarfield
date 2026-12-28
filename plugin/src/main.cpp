@@ -28,7 +28,7 @@
 namespace
 {
     constexpr std::string_view kPluginName = "SaySomethingStarfield";
-    constexpr std::string_view kPluginVersion = "1.2.4";
+    constexpr std::string_view kPluginVersion = "1.2.5";
     constexpr std::string_view kEspName = "SaySomethingStarfield.esm";
 
     // EditorIDs from SaySomethingStarfield.esm
@@ -39,6 +39,7 @@ namespace
     constexpr std::string_view kGlobVehicleCounter = "SSF_VehicleTriggerCounter";
     constexpr std::string_view kGlobVolumeGlobal = "SSF_VolumeGlobal";
     constexpr std::string_view kGlobEnabled = "SSF_Enabled";
+    constexpr std::string_view kGlobClearLog = "SSF_Glob_ClearLog";
 
     enum class VoiceMode : int
     {
@@ -115,6 +116,7 @@ namespace
         RE::TESGlobal* globVehicleCounter{ nullptr };
         RE::TESGlobal* globVolumeGlobal{ nullptr };
         RE::TESGlobal* globMasterEnabled{ nullptr };  // master SSF_Enabled
+        RE::TESGlobal* globClearLog{ nullptr };
         int lastCombatCounter = -1;
         int lastVehicleCounter = -1;
         std::string menuFilter;
@@ -350,6 +352,7 @@ namespace
         auto* vtc = RE::TESGlobal::LookupByEditorID<RE::TESGlobal>(kGlobVehicleCounter);
         auto* vg = RE::TESGlobal::LookupByEditorID<RE::TESGlobal>(kGlobVolumeGlobal);
         auto* ge = RE::TESGlobal::LookupByEditorID<RE::TESGlobal>(kGlobEnabled);
+        auto* cl = RE::TESGlobal::LookupByEditorID<RE::TESGlobal>(kGlobClearLog);
         std::scoped_lock lock(g_state.mtx);
         for (std::size_t i = kCombat; i < kTriggerCount; ++i) {
             const std::string stem = std::string("SSF_Glob_") + kTriggers[i].name;
@@ -363,6 +366,7 @@ namespace
         g_state.globVehicleCounter = vtc;
         g_state.globVolumeGlobal = vg;
         g_state.globMasterEnabled = ge;
+        g_state.globClearLog = cl;
         g_state.globalsCached = (vm || vc || cd || cc || vg || ge);
         REX::INFO("{}: globals cached (VoiceMode={}, Chance={}, Cooldown={})",
             kPluginName,
@@ -945,8 +949,6 @@ namespace
         const bool hazardChanging = std::fabs(current.envDamage - previous.envDamage) > 0.5f;
         if (current.health < previous.health - 0.5f && current.health > 0) {
             TrySpeak(kHit, "damage");
-        } else if (current.combat && !previous.combat) {
-            TrySpeak(kCombat, "combat started");
         } else if (current.oxygenFraction < 0.25f && previous.oxygenFraction >= 0.25f) {
             TrySpeak(kOxygen, "low oxygen");
         } else if (current.piloting && !previous.piloting) {
@@ -989,46 +991,149 @@ namespace
             if (vcounter > g_state.lastVehicleCounter) {
                 g_state.lastVehicleCounter = vcounter;
                 if (vcounter > 0) {
-                    std::scoped_lock lock(g_state.mtx);
-                    g_state.pendingVehicleDelay = true;
-                    g_state.pendingVehicleFire = std::chrono::steady_clock::now() + std::chrono::milliseconds(3200);
-                    REX::INFO("{}: Vehicle sit signal received (counter={}), scheduling vehicle trigger", kPluginName, vcounter);
+                    ScheduleVehicleTrigger("Papyrus OnSit counter");
                 }
             }
         }
 
-        // Sustained combat: if the player is still in combat and the combat
-        // cooldown has expired, fire a follow-up combat callout directly from C++.
-        // This ensures combat lines keep playing during a long firefight even
-        // if Papyrus isn't incrementing SSF_CombatTriggerCounter every time.
+        // Backup: detect REV-8 / vehicle camera state transition.
         {
-            std::unique_lock<std::mutex> lock(g_state.mtx);
-            const auto now = std::chrono::steady_clock::now();
-            const auto last = g_state.lastPlay[kCombat];
-            bool shouldFire = false;
-            auto* ui = RE::UI::GetSingleton();
-            const bool inBlockingMenu = ui && (
-                ui->IsMenuOpen("DialogueMenu") ||
-                ui->IsMenuOpen("BarterMenu") ||
-                ui->IsMenuOpen("DataMenu") ||
-                ui->IsMenuOpen("PauseMenu") ||
-                ui->IsMenuOpen("MainMenu") ||
-                ui->IsMenuOpen("LoadingMenu"));
-            if (current.combat && current.health > 0 && !current.piloting && !inBlockingMenu) {
-                int combatCooldown = ReadGlobalInt(g_state.globTriggerCooldown[kCombat], kTriggers[kCombat].cooldown);
-                if (last.time_since_epoch().count() == 0 || now - last >= std::chrono::seconds(combatCooldown)) {
-                    shouldFire = true;
-                }
+            static bool wasInVehicleCamera = false;
+            bool inVehicleCamera = false;
+            if (auto* cam = RE::PlayerCamera::GetSingleton()) {
+                inVehicleCamera = cam->QCameraEquals(RE::CameraState::kVehicle);
             }
-            lock.unlock();
-            if (shouldFire) {
-                REX::INFO("{}: Sustained combat - cooldown expired, firing combat callout", kPluginName);
-                TrySpeak(kCombat, "sustained combat");
+            if (inVehicleCamera && !wasInVehicleCamera) {
+                ScheduleVehicleTrigger("PlayerCamera kVehicle");
             }
+            wasInVehicleCamera = inVehicleCamera;
         }
+
+        // Clear log toggle (Gameplay Option): truncate log and reset flag.
+        {
+            static bool lastClear = false;
+            RE::TESGlobal* clearGlob = nullptr;
+            {
+                std::scoped_lock lock(g_state.mtx);
+                clearGlob = g_state.globClearLog;
+            }
+            const bool clearNow = clearGlob && clearGlob->value > 0.5f;
+            if (clearNow && !lastClear) {
+                try {
+                    const char* userProfile = std::getenv("USERPROFILE");
+                    if (userProfile && *userProfile) {
+                        const auto docs = std::filesystem::path(userProfile) / "Documents" / "My Games" / "Starfield" / "SFSE" / "Logs" / "SaySomethingStarfield.log";
+                        std::error_code ec;
+                        std::filesystem::create_directories(docs.parent_path(), ec);
+                        std::ofstream out(docs, std::ios::trunc);
+                        if (out.is_open()) {
+                            out << "Log cleared by user via Gameplay Options." << std::endl;
+                            out.close();
+                        }
+                    }
+                } catch (...) {}
+                REX::INFO("{}: Log cleared by user via Gameplay Options.", kPluginName);
+                if (clearGlob) clearGlob->value = 0.0f;
+            }
+            lastClear = clearNow;
+        }
+
+        // v1.2.5: Do NOT poll player->IsInCombat() for sustained combat (sticky/unreliable in SF 1.16.244).
+        // Combat triggers are driven by TESCombatEvent and Papyrus combat counter only.
         previous = current;
         hazardWasChanging = hazardChanging;
     }
+
+    static bool LooksLikeGroundVehicle(const RE::TESObjectREFR* ref)
+    {
+        if (!ref) return false;
+        auto check = [](std::string_view sv) {
+            std::string s(sv);
+            for (auto& c : s) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+            return s.find("rev8") != std::string::npos ||
+                   s.find("rev-8") != std::string::npos ||
+                   s.find("buggy") != std::string::npos ||
+                   s.find("deimog") != std::string::npos ||
+                   s.find("moonjumper") != std::string::npos ||
+                   s.find("rover") != std::string::npos ||
+                   s.find("vehicle") != std::string::npos;
+        };
+        if (const char* edid = ref->GetFormEditorID(); edid && check(edid)) return true;
+        if (auto* base = ref->GetBaseObject()) {
+            if (const char* edid = base->GetFormEditorID(); edid && check(edid)) return true;
+            if (auto* full = base->As<RE::TESFullName>()) {
+                if (const char* nm = full->GetFullName(); nm && check(nm)) return true;
+            }
+        }
+        if (auto* full = ref->As<RE::TESFullName>()) {
+            if (const char* nm = full->GetFullName(); nm && check(nm)) return true;
+        }
+        return false;
+    }
+
+    static void ScheduleVehicleTrigger(const char* reason)
+    {
+        std::scoped_lock lock(g_state.mtx);
+        g_state.pendingVehicleDelay = true;
+        g_state.pendingVehicleFire = std::chrono::steady_clock::now() + std::chrono::milliseconds(3200);
+        REX::INFO("{}: Vehicle trigger scheduled ({})", kPluginName, reason);
+    }
+
+    class ActivateEventSink : public RE::BSTEventSink<RE::TESActivateEvent>
+    {
+    public:
+        static ActivateEventSink* GetSingleton()
+        {
+            static ActivateEventSink singleton;
+            return &singleton;
+        }
+
+        RE::BSEventNotifyControl ProcessEvent(const RE::TESActivateEvent& a_event, RE::BSTEventSource<RE::TESActivateEvent>*) override
+        {
+            auto* player = RE::PlayerCharacter::GetSingleton();
+            if (!player) return RE::BSEventNotifyControl::kContinue;
+
+            // CommonLibSF: target = object activated, source = activator.
+            auto* actionRef = a_event.source.get();
+            auto* objectActivated = a_event.target.get();
+            if (!actionRef || !objectActivated) return RE::BSEventNotifyControl::kContinue;
+            if (actionRef != static_cast<RE::TESObjectREFR*>(player)) return RE::BSEventNotifyControl::kContinue;
+
+            if (LooksLikeGroundVehicle(objectActivated)) {
+                ScheduleVehicleTrigger("TESActivateEvent ground vehicle");
+            }
+            return RE::BSEventNotifyControl::kContinue;
+        }
+    };
+
+    class CombatEventSink : public RE::BSTEventSink<RE::TESCombatEvent>
+    {
+    public:
+        static CombatEventSink* GetSingleton()
+        {
+            static CombatEventSink singleton;
+            return &singleton;
+        }
+
+        RE::BSEventNotifyControl ProcessEvent(const RE::TESCombatEvent& a_event, RE::BSTEventSource<RE::TESCombatEvent>*) override
+        {
+            auto* player = RE::PlayerCharacter::GetSingleton();
+            if (!player) return RE::BSEventNotifyControl::kContinue;
+
+            auto* src = a_event.source.get();
+            auto* tgt = a_event.target.get();
+            const bool involvesPlayer = (src == static_cast<RE::Actor*>(player)) || (tgt == static_cast<RE::Actor*>(player));
+            if (!involvesPlayer) return RE::BSEventNotifyControl::kContinue;
+
+            // state 1 = kCombat in Starfield/Skyrim convention.
+            const auto state = static_cast<std::int32_t>(a_event.state);
+            if (state == 1) {
+                REX::INFO("{}: TESCombatEvent -> combat (state=1), firing combat trigger", kPluginName);
+                TrySpeak(kCombat, "combat started");
+            }
+            return RE::BSEventNotifyControl::kContinue;
+        }
+    };
 
     class MenuOpenCloseHandler : public RE::BSTEventSink<RE::MenuOpenCloseEvent>
     {
@@ -1116,6 +1221,13 @@ namespace
                 REX::INFO("{}: registered MenuOpenCloseEvent sink (BarterMenu/DialogueMenu/DataMenu).", kPluginName);
             } else {
                 REX::WARN("{}: UI singleton not available; cannot register menu sink.", kPluginName);
+            }
+            if (auto* holder = RE::ScriptEventSourceHolder::GetSingleton()) {
+                holder->AddEventSink<RE::TESActivateEvent>(ActivateEventSink::GetSingleton());
+                holder->AddEventSink<RE::TESCombatEvent>(CombatEventSink::GetSingleton());
+                REX::INFO("{}: registered TESActivateEvent/TESCombatEvent sinks.", kPluginName);
+            } else {
+                REX::WARN("{}: ScriptEventSourceHolder not available; activate/combat event sinks disabled.", kPluginName);
             }
             if (const auto* tasks = SFSE::GetTaskInterface()) {
                 tasks->AddPermanentTask(MonitorPlayer);
