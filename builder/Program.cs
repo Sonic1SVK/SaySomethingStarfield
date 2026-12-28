@@ -83,7 +83,8 @@ static class Program
                 mod,
                 editorId: "SSF_Enabled",
                 name: "Say Something: Enabled",
-                description: "Master enable/disable for Say Something voice lines.", defaultOn: true);
+                description: "Master enable/disable for Say Something voice lines.",
+                defaultOn: true);
 
             var optVoiceMode = GameplayOptions.Choice(
                 mod,
@@ -200,7 +201,7 @@ static class Program
 
             var adapter = new QuestAdapter { Version = 6, ObjectFormat = 2 };
             var script = new ScriptEntry { Name = "SSF_OptionsQuestScript" };
-            script.Properties.Add(ObjectProp("SSF_Enabled", optEnabled.FormKey), defaultOn: true);
+            script.Properties.Add(ObjectProp("SSF_Enabled", optEnabled.FormKey));
             script.Properties.Add(ObjectProp("SSF_Glob_Enabled", globEnabled.FormKey));
             script.Properties.Add(ObjectProp("SSF_VoiceMode", optVoiceMode.FormKey));
             script.Properties.Add(ObjectProp("SSF_SpeakChance", optChance.FormKey));
