@@ -73,10 +73,19 @@ static class Program
             globCombatCounter.Data = 0f;
             var globVolumeGlobal = mod.Globals.AddNew("SSF_VolumeGlobal");
             globVolumeGlobal.Data = 120f; // default: 120%
+            var globEnabled = mod.Globals.AddNew("SSF_Glob_Enabled");
+            globEnabled.Data = 1f; // default: enabled
 
             // -----------------------------------------------------------------
             // Gameplay Options (native Settings > Gameplay Options).
             // -----------------------------------------------------------------
+            var optEnabled = GameplayOptions.Bool(
+                mod,
+                editorId: "SSF_Enabled",
+                name: "Say Something: Enabled",
+                description: "Master enable/disable for Say Something voice lines.",
+                defaultValue: true);
+
             var optVoiceMode = GameplayOptions.Choice(
                 mod,
                 editorId: "SSF_VoiceMode",
@@ -116,7 +125,7 @@ static class Program
                 min: 10, max: 200, step: 10, defaultValue: 120);
 
             // Per-trigger toggle and cooldown. Keep in step with kTriggers in the plugin.
-            var groupOptions = new List<IGameplayOptionGetter> { optVoiceMode, optChance, optCooldown, optVolume };
+            var groupOptions = new List<IGameplayOptionGetter> { optEnabled, optVoiceMode, optChance, optCooldown, optVolume };
             var triggerProps = new List<(string Name, FormKey Target)>();
             foreach (var (trigger, label, on, seconds) in new[]
                      {
@@ -192,6 +201,8 @@ static class Program
 
             var adapter = new QuestAdapter { Version = 6, ObjectFormat = 2 };
             var script = new ScriptEntry { Name = "SSF_OptionsQuestScript" };
+            script.Properties.Add(ObjectProp("SSF_Enabled", optEnabled.FormKey));
+            script.Properties.Add(ObjectProp("SSF_Glob_Enabled", globEnabled.FormKey));
             script.Properties.Add(ObjectProp("SSF_VoiceMode", optVoiceMode.FormKey));
             script.Properties.Add(ObjectProp("SSF_SpeakChance", optChance.FormKey));
             script.Properties.Add(ObjectProp("SSF_CooldownSeconds", optCooldown.FormKey));

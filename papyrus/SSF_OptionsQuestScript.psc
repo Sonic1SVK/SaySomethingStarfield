@@ -3,6 +3,10 @@ ScriptName SSF_OptionsQuestScript extends Quest
 {Say Something, Starfield: copies Gameplay Options into TESGlobal mirrors that the SFSE plugin reads.
  Uses the same proven pattern as Starlight (OnGameplayOptionChanged + GetValue -> GlobalVariable.SetValue).}
 
+GameplayOption Property SSF_Enabled Auto Const Mandatory
+{Master enable/disable for Say Something voice lines}
+GlobalVariable Property SSF_Glob_Enabled Auto Const Mandatory
+
 GameplayOption Property SSF_VoiceMode Auto Const Mandatory
 {0 Off, 1 Generic Female Even-Toned, 2 Generic Male Even-Toned, 3 Player Voice Female, 4 Player Voice Male, 5 Random Supported}
 GlobalVariable Property SSF_Glob_VoiceMode Auto Const Mandatory
@@ -92,6 +96,7 @@ Function CopyOption(GameplayOption akOption, GlobalVariable akGlobal)
 EndFunction
 
 Function Sync()
+    CopyOption(SSF_Enabled, SSF_Glob_Enabled)
     CopyOption(SSF_CombatEnabled, SSF_Glob_CombatEnabled)
     CopyOption(SSF_CombatCooldown, SSF_Glob_CombatCooldown)
     CopyOption(SSF_HitEnabled, SSF_Glob_HitEnabled)

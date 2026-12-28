@@ -28,7 +28,7 @@
 namespace
 {
     constexpr std::string_view kPluginName = "SaySomethingStarfield";
-    constexpr std::string_view kPluginVersion = "1.1.6";
+    constexpr std::string_view kPluginVersion = "1.2.0";
     constexpr std::string_view kEspName = "SaySomethingStarfield.esm";
 
     // EditorIDs from SaySomethingStarfield.esm
@@ -37,6 +37,7 @@ namespace
     constexpr std::string_view kGlobCooldown = "SSF_Glob_Cooldown";
     constexpr std::string_view kGlobCombatCounter = "SSF_CombatTriggerCounter";
     constexpr std::string_view kGlobVolumeGlobal = "SSF_VolumeGlobal";
+    constexpr std::string_view kGlobEnabled = "SSF_Enabled";
 
     enum class VoiceMode : int
     {
@@ -109,6 +110,7 @@ namespace
         RE::TESGlobal* globCooldown{ nullptr };
         RE::TESGlobal* globCombatCounter{ nullptr };
         RE::TESGlobal* globVolumeGlobal{ nullptr };
+        RE::TESGlobal* globEnabled{ nullptr };  // master SSF_Enabled
         int lastCombatCounter = -1;
         std::string menuFilter;
         bool pendingMenuDelay{ false };
@@ -341,6 +343,7 @@ namespace
         auto* cd = RE::TESGlobal::LookupByEditorID<RE::TESGlobal>(kGlobCooldown);
         auto* cc = RE::TESGlobal::LookupByEditorID<RE::TESGlobal>(kGlobCombatCounter);
         auto* vg = RE::TESGlobal::LookupByEditorID<RE::TESGlobal>(kGlobVolumeGlobal);
+        auto* ge = RE::TESGlobal::LookupByEditorID<RE::TESGlobal>(kGlobEnabled);
         std::scoped_lock lock(g_state.mtx);
         for (std::size_t i = kCombat; i < kTriggerCount; ++i) {
             const std::string stem = std::string("SSF_Glob_") + kTriggers[i].name;
@@ -352,7 +355,8 @@ namespace
         g_state.globCooldown = cd;
         g_state.globCombatCounter = cc;
         g_state.globVolumeGlobal = vg;
-        g_state.globalsCached = (vm || vc || cd || cc || vg);
+        g_state.globEnabled = ge;
+        g_state.globalsCached = (vm || vc || cd || cc || vg || ge);
         REX::INFO("{}: globals cached (VoiceMode={}, Chance={}, Cooldown={})",
             kPluginName,
             vm ? std::to_string(vm->GetValue()) : std::string("missing"),
@@ -372,6 +376,7 @@ namespace
         if (!player) return false;
         auto* npc = player->GetNPC();
         if (!npc) return false;
+        // ActorBase::IsFemale() reads the actor's sex; returns true for female, false for male.
         return npc->IsFemale();
     }
 
@@ -415,7 +420,8 @@ namespace
     {
         const auto c = ToLower(category);
         if (menu == "DataMenu") {
-            return c == "hold on" || c == "wait a minute" || c == "let me see" || c == "just a second";
+            // Tab inventory: strictly "Just a second" category only.
+            return c == "just a second";
         }
         // Barter/Dialogue: farewell categories only.
         return c == "thanks" || c == "see you" || c == "take care" || c == "goodbye";
@@ -466,7 +472,9 @@ namespace
             return ReadFileBytes(loose);
         }
 
-        // 2) Voice BA2 archives of the base game and Shattered Space. Patch archives override the others.
+        // 2) Voice and WwiseSounds BA2 archives of the base game and Shattered Space.
+        // Patch archives override the others. WwiseSounds archives contain SFX/VOC player
+        // vocalization WEMs (Oxygen, Hit, etc.) referenced by numeric {soundId}.wem names.
         static std::unordered_map<std::string, ba2::Archive> cache;
         static const std::vector<std::string> archives = [&] {
             std::vector<std::string> found;
@@ -475,8 +483,10 @@ namespace
                 const auto u8 = it->path().filename().u8string();
                 const std::string file(u8.begin(), u8.end());
                 const auto lower = ToLower(file);
-                if (lower.ends_with(".ba2") && lower.find("voices") != std::string::npos &&
-                    (lower.starts_with("starfield - ") || lower.starts_with("shatteredspace - "))) {
+                if (lower.ends_with(".ba2") &&
+                    (lower.starts_with("starfield - ") || lower.starts_with("shatteredspace - ")) &&
+                    (lower.find("voices") != std::string::npos ||
+                     lower.find("wwisesound") != std::string::npos)) {
                     found.push_back(file);
                 }
             }
@@ -521,6 +531,10 @@ namespace
     // Shipped event with an External_Source slot, in a bank that is already loaded.
     constexpr const char* kFallbackEventName = "Dialogue_6_Combat";  // 0x5DE4F1F3
 
+    // Ship intercom event for Vehicle (pilot seat / ground vehicle) playback.
+    // att=None (non-attenuated, 2D) in Starfield_VOC bank; plays clearly in cockpit.
+    constexpr std::uint32_t kShipIntercomEventId = 751680765;  // Dialogue_7_ShipIntercom_Local_With_Player_NoOcc
+
     // Codec from the .wem's RIFF 'fmt ' tag: 0xFFFE = Wwise PCM, otherwise Wwise Vorbis.
     RE::BGSAudio::AkCodecID DeriveWemCodec(const std::vector<std::uint8_t>& wem)
     {
@@ -563,7 +577,10 @@ namespace
             multiplier);
     }
 
-    void PostWwiseExternal(std::vector<std::uint8_t> wemBytes, const std::string& wemNameForLog)
+    // Post a Wwise external source on a specific game object.
+    // For Vehicle (cockpit/ground) playback, gameObject=0 (AK_INVALID_GAME_OBJECT)
+    // yields non-positional 2D audio that is not attenuated by the cockpit camera.
+    void PostWwiseExternal(std::vector<std::uint8_t> wemBytes, const std::string& wemNameForLog, std::uint64_t gameObject = RE::BGSAudio::AkSoundEngine::kPlayerGameObject, std::uint32_t overrideEventId = 0)
     {
         Settings s;
         {
@@ -577,7 +594,10 @@ namespace
             eventName.erase(0, 7);
         }
 
-        std::uint32_t eventId = s.wwiseEventIdHex;
+        std::uint32_t eventId = overrideEventId;
+        if (eventId == 0) {
+            eventId = s.wwiseEventIdHex;
+        }
         if (eventId == 0 && !eventName.empty()) {
             eventId = RE::BGSAudio::AkSoundEngine::GetIDFromString(eventName.c_str());
         }
@@ -595,6 +615,13 @@ namespace
         ext.uiMemorySize = static_cast<std::uint32_t>(size);
         ext.idFile = 0;
 
+        // Resolve effective game object: 0 means kPlayerGameObject unless an
+        // override eventId is set (Vehicle uses 0 = AK_INVALID_GAME_OBJECT for 2D).
+        auto effectiveGameObject = gameObject;
+        if (effectiveGameObject == 0 && overrideEventId == 0) {
+            effectiveGameObject = RE::BGSAudio::AkSoundEngine::kPlayerGameObject;
+        }
+
         // Apply the volume setting (SSF_VolumeGlobal -> multiplier) before posting.
         ApplyVolumeScale();
 
@@ -605,7 +632,7 @@ namespace
             }
             const auto playingId = RE::BGSAudio::AkSoundEngine::PostEvent(
                 id,
-                RE::BGSAudio::AkSoundEngine::kPlayerGameObject,
+                effectiveGameObject,
                 kAkEndOfEvent,
                 reinterpret_cast<void*>(&OnWwiseEvent),
                 buffer.get(),
@@ -658,7 +685,7 @@ namespace
                         REX::WARN("{}: could not load WEM bytes for '{}'.", kPluginName, row.wemPath);
                         continue;
                     }
-                    PostWwiseExternal(std::move(*bytes), row.wemPath);
+                    PostWwiseExternal(std::move(*bytes), row.wemPath, row.gameObject, row.eventId);
                 } catch (const std::exception& e) {
                     REX::WARN("{}: playback of '{}' failed: {}", kPluginName, row.wemPath, e.what());
                 }
@@ -677,17 +704,20 @@ namespace
     }
 
     // Game thread only.
-    void TrySpeak(Trigger trigger, std::string_view source)
+    void TrySpeak(Trigger trigger, std::string_view source,
+                  std::uint32_t overrideEventId = 0, std::uint64_t overrideGameObject = 0)
     {
         Settings s;
         int mode = 0;
         int chance = 0;
         int cooldown = 0;
         bool enabled = false;
+        bool masterEnabled = true;
         {
             std::scoped_lock lock(g_state.mtx);
             s = g_state.settings;
             // Globals override the INI (the quest script copies Gameplay Options into them).
+            masterEnabled = ReadGlobalInt(g_state.globEnabled, 1) != 0;
             mode = ReadGlobalInt(g_state.globVoiceMode, s.voiceMode);
             chance = std::clamp(ReadGlobalInt(g_state.globSpeakChance, s.speakChance), 0, 100);
             if (trigger == kMenu) {
@@ -698,7 +728,7 @@ namespace
                 cooldown = ReadGlobalInt(g_state.globTriggerCooldown[trigger], s.triggerCooldown[trigger]);
             }
         }
-        if (!s.enabled || !enabled || mode <= 0) return;
+        if (!s.enabled || !masterEnabled || !enabled || mode <= 0) return;
 
         const auto voiceType = ResolveVoiceTypeForMode(mode);
         if (voiceType.empty()) return;
@@ -721,8 +751,13 @@ namespace
             return;
         }
 
-        REX::INFO("{}: trigger {} ({}) voiceType='{}' line='{}' wem='{}'",
-            kPluginName, kTriggers[trigger].name, source, voiceType, row->dialogue, row->wemPath);
+        // Apply per-trigger Wwise overrides (e.g. Vehicle -> ship intercom on game object 0).
+        if (overrideEventId != 0) row->eventId = overrideEventId;
+        if (overrideGameObject != 0) row->gameObject = overrideGameObject;
+
+        REX::INFO("{}: trigger {} ({}) voiceType='{}' line='{}' wem='{}' eventId=0x{:X} gameObject=0x{:X}",
+            kPluginName, kTriggers[trigger].name, source, voiceType, row->dialogue, row->wemPath,
+            row->eventId, row->gameObject);
         {
             std::scoped_lock lock(g_state.mtx);
             g_state.lastPlay[trigger] = std::chrono::steady_clock::now();
@@ -774,7 +809,8 @@ namespace
                 TrySpeak(kMenu, menuName);
             }
             if (fireVehicle) {
-                TrySpeak(kVehicle, "pilot seat");
+                // Vehicle: play ship intercom line on game object 0 (2D, non-attenuated).
+                TrySpeak(kVehicle, "pilot seat", kShipIntercomEventId, 0);
             }
         }
 
@@ -788,7 +824,12 @@ namespace
 
         PlayerSample current;
         current.combat = player->IsInCombat();
+        // Vehicle detection: covers ship cockpit pilot seats AND ground vehicles
+        // (REV-8, Moonjumper) which are internally spaceship/actor references.
         auto* ship = player->GetSpaceship(true);
+        if (!ship) {
+            ship = player->GetSpaceship(false);  // fallback: may include ground vehicles
+        }
         current.piloting = ship && ship->GetSpaceshipPilot() == static_cast<RE::Actor*>(player);
         current.health = player->GetActorValue(*values->health);
         const float maxHealth = player->GetPermanentActorValue(*values->health);
