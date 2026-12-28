@@ -108,7 +108,7 @@ static class Program
                 editorId: "SSF_SpeakChance",
                 name: "Say Something: Chance",
                 description: "Percent chance to play a voice line when a supported menu opens.",
-                min: 0, max: 100, step: 5, 00);
+                min: 0, max: 100, step: 5, defaultValue: 100);
 
             var optCooldown = GameplayOptions.Number(
                 mod,
@@ -122,7 +122,7 @@ static class Program
                 editorId: "SSF_Volume",
                 name: "Say Something: Volume",
                 description: "Playback volume in percent (10-200).",
-                min: 10, max: 200, step: 10, 20);
+                min: 10, max: 200, step: 10, defaultValue: 120);
 
             // Per-trigger toggle and cooldown. Keep in step with kTriggers in the plugin.
             var groupOptions = new List<IGameplayOptionGetter> { optEnabled, optVoiceMode, optChance, optCooldown, optVolume };

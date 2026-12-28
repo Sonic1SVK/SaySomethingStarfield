@@ -28,7 +28,7 @@
 namespace
 {
     constexpr std::string_view kPluginName = "SaySomethingStarfield";
-    constexpr std::string_view kPluginVersion = "1.2.2";
+    constexpr std::string_view kPluginVersion = "1.2.3";
     constexpr std::string_view kEspName = "SaySomethingStarfield.esm";
 
     // EditorIDs from SaySomethingStarfield.esm
@@ -730,9 +730,6 @@ namespace
                 cooldown = ReadGlobalInt(g_state.globTriggerCooldown[trigger], s.triggerCooldown[trigger]);
             }
         }
-        REX::INFO("{}: TrySpeak trigger={} source={} masterEnabled={} mode={} chance={} enabled={} cooldown={}",
-            kPluginName, kTriggers[trigger].name, source,
-            masterEnabled, mode, chance, enabled, cooldown);
         if (!s.enabled || !masterEnabled || !enabled || mode <= 0) {
             REX::WARN("{}: TrySpeak blocked trigger={} (enabled={}, masterEnabled={}, mode={})",
                 kPluginName, kTriggers[trigger].name, s.enabled, masterEnabled, mode);
@@ -753,6 +750,10 @@ namespace
             std::uniform_int_distribution<int> d(1, 100);
             if (d(g_state.rng) > chance) return;
         }
+
+        REX::INFO("{}: TrySpeak trigger={} source={} masterEnabled={} mode={} chance={} enabled={} cooldown={} voiceType='{}'",
+            kPluginName, kTriggers[trigger].name, source,
+            masterEnabled, mode, chance, enabled, cooldown, voiceType);
 
         auto row = PickLine(voiceType, trigger);
         if (!row) {
@@ -835,7 +836,7 @@ namespace
         PlayerSample current;
         current.combat = player->IsInCombat();
         // Vehicle detection: covers ship cockpit pilot seats AND ground vehicles
-        // (REV-8, Moonjumper) which are internally spaceship/actor references.
+        // (REV-8, Moonjumper) which may be spaceship actors or furniture seats.
         auto* ship = player->GetSpaceship(true);
         if (!ship) {
             ship = player->GetSpaceship(false);  // fallback: may include ground vehicles
@@ -844,12 +845,10 @@ namespace
         if (ship) {
             auto* pilot = ship->GetSpaceshipPilot();
             isPilot = pilot && pilot == static_cast<RE::Actor*>(player);
-        }
-        // Also check if player is in a vehicle seat (furniture) as fallback for ground vehicles
-        if (!isPilot && ship) {
-            // Some ground vehicles register the player as pilot through furniture
-            // GetSpaceshipPilot may not work for all vehicle types
-            isPilot = true;  // player is in a spaceship/vehicle, treat as piloting
+            if (!isPilot) {
+                REX::INFO("{}: Vehicle detection: in spaceship/vehicle but not pilot (ship={:X}, pilot={:X})",
+                    kPluginName, (uintptr_t)ship, (uintptr_t)pilot);
+            }
         }
         current.piloting = isPilot;
         current.health = player->GetActorValue(*values->health);
@@ -933,6 +932,7 @@ namespace
             }
             lock.unlock();
             if (shouldFire) {
+                REX::INFO("{}: Sustained combat - cooldown expired, firing combat callout", kPluginName);
                 TrySpeak(kCombat, "sustained combat");
             }
         }
