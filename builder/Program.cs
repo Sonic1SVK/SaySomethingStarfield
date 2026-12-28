@@ -132,7 +132,7 @@ static class Program
                 mod,
                 editorId: "SSF_ClearLog",
                 name: "Say Something: Clear Log File",
-                description: "Toggle ON to clear the log file, then it resets to OFF. Log path: Documents\\My Games\\Starfield\\SFSE\\Logs\\SaySomethingStarfield.log",
+                description: "Clears the plugin log file at:\nDocuments\\My Games\\Starfield\\SFSE\\Logs\\SaySomethingStarfield.log",
                 defaultOn: false);
 
             // Per-trigger toggle and cooldown. Keep in step with kTriggers in the plugin.
@@ -161,6 +161,7 @@ static class Program
                 triggerProps.Add(($"SSF_Glob_{trigger}Cooldown", cooldownGlobal.FormKey));
             }
 
+            groupOptions.Add(optClearLog);
             GameplayOptions.Group(mod, "SSF_OptionsGroup", "Say Something, Starfield", groupOptions);
 
             // -----------------------------------------------------------------
