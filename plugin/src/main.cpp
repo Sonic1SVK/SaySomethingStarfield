@@ -28,7 +28,7 @@
 namespace
 {
     constexpr std::string_view kPluginName = "SaySomethingStarfield";
-    constexpr std::string_view kPluginVersion = "1.2.1";
+    constexpr std::string_view kPluginVersion = "1.2.2";
     constexpr std::string_view kEspName = "SaySomethingStarfield.esm";
 
     // EditorIDs from SaySomethingStarfield.esm
@@ -915,6 +915,27 @@ namespace
                 }
             }
         }
+
+        // Sustained combat: if the player is still in combat and the combat
+        // cooldown has expired, fire a follow-up combat callout directly from C++.
+        // This ensures combat lines keep playing during a long firefight even
+        // if Papyrus isn't incrementing SSF_CombatTriggerCounter every time.
+        {
+            std::unique_lock<std::mutex> lock(g_state.mtx);
+            const auto now = std::chrono::steady_clock::now();
+            const auto last = g_state.lastPlay[kCombat];
+            bool shouldFire = false;
+            if (current.combat && current.health > 0) {
+                int combatCooldown = ReadGlobalInt(g_state.globTriggerCooldown[kCombat], kTriggers[kCombat].cooldown);
+                if (last.time_since_epoch().count() == 0 || now - last >= std::chrono::seconds(combatCooldown)) {
+                    shouldFire = true;
+                }
+            }
+            lock.unlock();
+            if (shouldFire) {
+                TrySpeak(kCombat, "sustained combat");
+            }
+        }
         previous = current;
         hazardWasChanging = hazardChanging;
     }
@@ -933,6 +954,16 @@ namespace
             const auto menu = std::string_view(a_event.menuName.c_str());
             if (menu == "LoadingMenu") {
                 g_resetMonitor = true;
+            }
+            // Log menu open/close for supported menus so we can verify
+            // BarterMenu (trade) and DataMenu (inventory) fire just like v1.1.6.
+            bool isSupportedMenu = (menu == "DataMenu" || menu == "BarterMenu" || menu == "DialogueMenu");
+            if (isSupportedMenu) {
+                std::scoped_lock lock(g_state.mtx);
+                REX::INFO("{}: MenuOpenCloseEvent menu={} opening={} globalsCached={} masterEnabled={}",
+                    kPluginName, menu, a_event.opening ? 1 : 0,
+                    g_state.globalsCached ? 1 : 0,
+                    g_state.globMasterEnabled ? ReadGlobalInt(g_state.globMasterEnabled, -1) : -1);
             }
             // DataMenu triggers only on open; Barter/Dialogue trigger only on close
             // (after a 1000 ms delay) and only with their allowed categories.
