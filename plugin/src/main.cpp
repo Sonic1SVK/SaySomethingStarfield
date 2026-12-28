@@ -28,7 +28,7 @@
 namespace
 {
     constexpr std::string_view kPluginName = "SaySomethingStarfield";
-    constexpr std::string_view kPluginVersion = "1.2.5";
+    constexpr std::string_view kPluginVersion = "1.2.6";
     constexpr std::string_view kEspName = "SaySomethingStarfield.esm";
 
     // EditorIDs from SaySomethingStarfield.esm
@@ -1068,67 +1068,11 @@ namespace
             lastClear = clearNow;
         }
 
-        // v1.2.5: Do NOT poll player->IsInCombat() for sustained combat (sticky/unreliable in SF 1.16.244).
-        // Combat triggers are driven by TESCombatEvent and Papyrus combat counter only.
+        // v1.2.6: Do NOT poll player->IsInCombat() for sustained combat (sticky/unreliable in SF 1.16.244).
+        // Combat triggers are driven by Papyrus OnCombatStateChanged -> SSF_CombatTriggerCounter only (no REL::ID(0) event sinks).
         previous = current;
         hazardWasChanging = hazardChanging;
     }
-
-    class ActivateEventSink : public RE::BSTEventSink<RE::TESActivateEvent>
-    {
-    public:
-        static ActivateEventSink* GetSingleton()
-        {
-            static ActivateEventSink singleton;
-            return &singleton;
-        }
-
-        RE::BSEventNotifyControl ProcessEvent(const RE::TESActivateEvent& a_event, RE::BSTEventSource<RE::TESActivateEvent>*) override
-        {
-            auto* player = RE::PlayerCharacter::GetSingleton();
-            if (!player) return RE::BSEventNotifyControl::kContinue;
-
-            // CommonLibSF: target = object activated, source = activator.
-            auto* actionRef = a_event.source.get();
-            auto* objectActivated = a_event.target.get();
-            if (!actionRef || !objectActivated) return RE::BSEventNotifyControl::kContinue;
-            if (actionRef != static_cast<RE::TESObjectREFR*>(player)) return RE::BSEventNotifyControl::kContinue;
-
-            if (LooksLikeGroundVehicle(objectActivated)) {
-                ScheduleVehicleTrigger("TESActivateEvent ground vehicle");
-            }
-            return RE::BSEventNotifyControl::kContinue;
-        }
-    };
-
-    class CombatEventSink : public RE::BSTEventSink<RE::TESCombatEvent>
-    {
-    public:
-        static CombatEventSink* GetSingleton()
-        {
-            static CombatEventSink singleton;
-            return &singleton;
-        }
-
-        RE::BSEventNotifyControl ProcessEvent(const RE::TESCombatEvent& a_event, RE::BSTEventSource<RE::TESCombatEvent>*) override
-        {
-            auto* player = RE::PlayerCharacter::GetSingleton();
-            if (!player) return RE::BSEventNotifyControl::kContinue;
-
-            auto* src = a_event.source.get();
-            auto* tgt = a_event.target.get();
-            const bool involvesPlayer = (src == static_cast<RE::Actor*>(player)) || (tgt == static_cast<RE::Actor*>(player));
-            if (!involvesPlayer) return RE::BSEventNotifyControl::kContinue;
-
-            // state 1 = kCombat in Starfield/Skyrim convention.
-            const auto state = static_cast<std::int32_t>(a_event.state);
-            if (state == 1) {
-                REX::INFO("{}: TESCombatEvent -> combat (state=1), firing combat trigger", kPluginName);
-                TrySpeak(kCombat, "combat started");
-            }
-            return RE::BSEventNotifyControl::kContinue;
-        }
-    };
 
     class MenuOpenCloseHandler : public RE::BSTEventSink<RE::MenuOpenCloseEvent>
     {
@@ -1217,14 +1161,9 @@ namespace
             } else {
                 REX::WARN("{}: UI singleton not available; cannot register menu sink.", kPluginName);
             }
-            if (auto* src = RE::TESActivateEvent::GetEventSource()) {
-                src->RegisterSink(ActivateEventSink::GetSingleton());
-                REX::INFO("{}: registered TESActivateEvent sink (REV-8/vehicle).", kPluginName);
-            }
-            if (auto* src = RE::TESCombatEvent::GetEventSource()) {
-                src->RegisterSink(CombatEventSink::GetSingleton());
-                REX::INFO("{}: registered TESCombatEvent sink.", kPluginName);
-            }
+            // v1.2.6: TESActivateEvent/TESCombatEvent GetEventSource() use REL::ID(0) on SF 1.16.244.0 -> crash.
+            // Combat is triggered via Papyrus OnCombatStateChanged -> SSF_CombatTriggerCounter.
+            // Vehicle is triggered via Papyrus OnSit counter + PlayerCamera kVehicle state.
             if (const auto* tasks = SFSE::GetTaskInterface()) {
                 tasks->AddPermanentTask(MonitorPlayer);
             } else {
