@@ -83,8 +83,7 @@ static class Program
                 mod,
                 editorId: "SSF_Enabled",
                 name: "Say Something: Enabled",
-                description: "Master enable/disable for Say Something voice lines.",
-                );
+                description: "Master enable/disable for Say Something voice lines.");
 
             var optVoiceMode = GameplayOptions.Choice(
                 mod,
@@ -321,6 +320,7 @@ static class Program
         return result;
     }
 }
+
 
 
 
