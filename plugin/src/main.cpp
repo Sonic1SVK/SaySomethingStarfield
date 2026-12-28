@@ -28,7 +28,7 @@
 namespace
 {
     constexpr std::string_view kPluginName = "SaySomethingStarfield";
-    constexpr std::string_view kPluginVersion = "1.2.7";
+    constexpr std::string_view kPluginVersion = "1.2.8";
     constexpr std::string_view kEspName = "SaySomethingStarfield.esm";
 
     // EditorIDs from SaySomethingStarfield.esm
