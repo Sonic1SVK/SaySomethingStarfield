@@ -1225,13 +1225,6 @@ namespace
                 src->RegisterSink(CombatEventSink::GetSingleton());
                 REX::INFO("{}: registered TESCombatEvent sink.", kPluginName);
             }
-            if (auto* holder = RE::ScriptEventSourceHolder::GetSingleton()) {
-                holder->AddEventSink<RE::TESActivateEvent>(ActivateEventSink::GetSingleton());
-                holder->AddEventSink<RE::TESCombatEvent>(CombatEventSink::GetSingleton());
-                REX::INFO("{}: registered TESActivateEvent/TESCombatEvent sinks.", kPluginName);
-            } else {
-                REX::WARN("{}: ScriptEventSourceHolder not available; activate/combat event sinks disabled.", kPluginName);
-            }
             if (const auto* tasks = SFSE::GetTaskInterface()) {
                 tasks->AddPermanentTask(MonitorPlayer);
             } else {
