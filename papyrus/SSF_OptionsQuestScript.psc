@@ -19,6 +19,7 @@ GameplayOption Property SSF_CooldownSeconds Auto Const Mandatory
 {Minimum seconds between spoken lines}
 GlobalVariable Property SSF_Glob_Cooldown Auto Const Mandatory
 GlobalVariable Property SSF_CombatTriggerCounter Auto Const Mandatory
+GlobalVariable Property SSF_VehicleTriggerCounter Auto Const Mandatory
 GlobalVariable Property SSF_VolumeGlobal Auto Const Mandatory
 
 GameplayOption Property SSF_Volume Auto Const Mandatory
@@ -57,6 +58,16 @@ Event Actor.OnPlayerLoadGame(Actor akSender)
     RegisterEvents()
 EndEvent
 
+Event Actor.OnSit(Actor akSender, ObjectReference akFurniture)
+    ; REV-8 / ground vehicle boarding: signal the SFSE plugin to consider a vehicle trigger.
+    ; The plugin still applies its own cooldown/chance/voice checks.
+    If akSender == Game.GetPlayer()
+        If SSF_VehicleTriggerCounter != None
+            SSF_VehicleTriggerCounter.SetValue(SSF_VehicleTriggerCounter.GetValue() + 1.0)
+        EndIf
+    EndIf
+EndEvent
+
 Event OnGameplayOptionChanged(GameplayOption[] aChangedOptions)
     Sync()
     GameplayOption.NotifyGameplayOptionUpdateFinished()
@@ -66,6 +77,7 @@ Function RegisterEvents()
     RegisterForGameplayOptionChangedEvent()
     RegisterForRemoteEvent(Game.GetPlayer(), "OnPlayerLoadGame")
     RegisterForRemoteEvent(Game.GetPlayer(), "OnCombatStateChanged")
+    RegisterForRemoteEvent(Game.GetPlayer(), "OnSit")
     RegisterForHitEvent(Game.GetPlayer())
     Sync()
 EndFunction

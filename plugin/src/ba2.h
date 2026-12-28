@@ -71,7 +71,31 @@ namespace ba2
         {
             const auto it = _entries.find(Normalize(a_name));
             if (it == _entries.end()) return std::nullopt;
-            const auto& e = it->second;
+            return ReadEntry(it->second);
+        }
+
+        // Fallback: find an entry whose normalized name ends with the given suffix (e.g. "12345.wem").
+        [[nodiscard]] std::optional<std::vector<std::uint8_t>> ReadBySuffix(const std::string& a_suffix) const
+        {
+            const auto needle = Normalize(a_suffix);
+            for (const auto& [name, entry] : _entries) {
+                if (name.size() >= needle.size() && name.compare(name.size() - needle.size(), needle.size(), needle) == 0) {
+                    return ReadEntry(entry);
+                }
+            }
+            return std::nullopt;
+        }
+
+    private:
+        struct Entry
+        {
+            std::uint64_t offset;
+            std::uint32_t packed;
+            std::uint32_t unpacked;
+        };
+
+        [[nodiscard]] std::optional<std::vector<std::uint8_t>> ReadEntry(const Entry& e) const
+        {
             const std::uint64_t stored = e.packed ? e.packed : e.unpacked;
             if (e.unpacked == 0 || e.unpacked > kMaxFile || e.offset > _size || stored > _size - e.offset) return std::nullopt;
 
@@ -86,14 +110,6 @@ namespace ba2
             if (uncompress(out.data(), &outLen, raw.data(), static_cast<uLong>(raw.size())) != Z_OK || outLen != out.size()) return std::nullopt;
             return out;
         }
-
-    private:
-        struct Entry
-        {
-            std::uint64_t offset;
-            std::uint32_t packed;
-            std::uint32_t unpacked;
-        };
 
         static constexpr std::size_t   kHeaderSize = 32;
         static constexpr std::size_t   kRecordSize = 36;

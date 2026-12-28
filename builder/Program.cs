@@ -71,6 +71,8 @@ static class Program
             globCooldown.Data = 5f;
             var globCombatCounter = mod.Globals.AddNew("SSF_CombatTriggerCounter");
             globCombatCounter.Data = 0f;
+            var globVehicleCounter = mod.Globals.AddNew("SSF_VehicleTriggerCounter");
+            globVehicleCounter.Data = 0f;
             var globVolumeGlobal = mod.Globals.AddNew("SSF_VolumeGlobal");
             globVolumeGlobal.Data = 120f; // default: 120%
             var globEnabled = mod.Globals.AddNew("SSF_Glob_Enabled");
@@ -212,6 +214,7 @@ static class Program
             script.Properties.Add(ObjectProp("SSF_Volume", optVolume.FormKey));
             script.Properties.Add(ObjectProp("SSF_VolumeGlobal", globVolumeGlobal.FormKey));
             script.Properties.Add(ObjectProp("SSF_CombatTriggerCounter", globCombatCounter.FormKey));
+            script.Properties.Add(ObjectProp("SSF_VehicleTriggerCounter", globVehicleCounter.FormKey));
             foreach (var (name, target) in triggerProps)
                 script.Properties.Add(ObjectProp(name, target));
             adapter.Scripts.Add(script);

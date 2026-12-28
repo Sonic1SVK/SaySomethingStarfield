@@ -28,7 +28,7 @@
 namespace
 {
     constexpr std::string_view kPluginName = "SaySomethingStarfield";
-    constexpr std::string_view kPluginVersion = "1.2.3";
+    constexpr std::string_view kPluginVersion = "1.2.4";
     constexpr std::string_view kEspName = "SaySomethingStarfield.esm";
 
     // EditorIDs from SaySomethingStarfield.esm
@@ -36,6 +36,7 @@ namespace
     constexpr std::string_view kGlobSpeakChance = "SSF_Glob_SpeakChance";
     constexpr std::string_view kGlobCooldown = "SSF_Glob_Cooldown";
     constexpr std::string_view kGlobCombatCounter = "SSF_CombatTriggerCounter";
+    constexpr std::string_view kGlobVehicleCounter = "SSF_VehicleTriggerCounter";
     constexpr std::string_view kGlobVolumeGlobal = "SSF_VolumeGlobal";
     constexpr std::string_view kGlobEnabled = "SSF_Enabled";
 
@@ -111,9 +112,11 @@ namespace
         RE::TESGlobal* globSpeakChance{ nullptr };
         RE::TESGlobal* globCooldown{ nullptr };
         RE::TESGlobal* globCombatCounter{ nullptr };
+        RE::TESGlobal* globVehicleCounter{ nullptr };
         RE::TESGlobal* globVolumeGlobal{ nullptr };
         RE::TESGlobal* globMasterEnabled{ nullptr };  // master SSF_Enabled
         int lastCombatCounter = -1;
+        int lastVehicleCounter = -1;
         std::string menuFilter;
         bool pendingMenuDelay{ false };
         std::string pendingMenuName;
@@ -344,6 +347,7 @@ namespace
         auto* vc = RE::TESGlobal::LookupByEditorID<RE::TESGlobal>(kGlobSpeakChance);
         auto* cd = RE::TESGlobal::LookupByEditorID<RE::TESGlobal>(kGlobCooldown);
         auto* cc = RE::TESGlobal::LookupByEditorID<RE::TESGlobal>(kGlobCombatCounter);
+        auto* vtc = RE::TESGlobal::LookupByEditorID<RE::TESGlobal>(kGlobVehicleCounter);
         auto* vg = RE::TESGlobal::LookupByEditorID<RE::TESGlobal>(kGlobVolumeGlobal);
         auto* ge = RE::TESGlobal::LookupByEditorID<RE::TESGlobal>(kGlobEnabled);
         std::scoped_lock lock(g_state.mtx);
@@ -356,6 +360,7 @@ namespace
         g_state.globSpeakChance = vc;
         g_state.globCooldown = cd;
         g_state.globCombatCounter = cc;
+        g_state.globVehicleCounter = vtc;
         g_state.globVolumeGlobal = vg;
         g_state.globMasterEnabled = ge;
         g_state.globalsCached = (vm || vc || cd || cc || vg || ge);
@@ -387,12 +392,16 @@ namespace
         switch (static_cast<VoiceMode>(mode)) {
         case VoiceMode::FemaleEvenToned: return "GenericFemaleEvenToned";
         case VoiceMode::MaleEvenToned: return "GenericMaleEvenToned";
-        case VoiceMode::PlayerVoiceFemale: return "PlayerVoiceFemale01";
-        case VoiceMode::PlayerVoiceMale: return "PlayerVoiceMale01";
+        case VoiceMode::PlayerVoiceFemale:
+            // v1.2.4: PlayerVoiceFemale01/Male01 contained wrong/male lines; use GenericFemaleEvenToned instead.
+            return "GenericFemaleEvenToned";
+        case VoiceMode::PlayerVoiceMale:
+            // v1.2.4: PlayerVoiceMale01 contained wrong lines; use GenericMaleEvenToned instead.
+            return "GenericMaleEvenToned";
         case VoiceMode::Auto: return IsPlayerFemale() ? "GenericFemaleEvenToned" : "GenericMaleEvenToned";
         case VoiceMode::RandomSupported: {
             static const std::vector<std::string> all = {
-                "GenericFemaleEvenToned", "GenericMaleEvenToned", "PlayerVoiceFemale01", "PlayerVoiceMale01"
+                "GenericFemaleEvenToned", "GenericMaleEvenToned"
             };
             std::scoped_lock lock(g_state.mtx);
             std::uniform_int_distribution<std::size_t> dist(0, all.size() - 1);
@@ -426,7 +435,7 @@ namespace
             return c == "just a second";
         }
         // Barter/Dialogue: farewell categories only.
-        return c == "thanks" || c == "see you" || c == "take care" || c == "goodbye";
+        return c == "thanks" || c == "thank you" || c == "see you" || c == "take care" || c == "goodbye";
     }
 
     std::optional<VoiceRow> PickLine(const std::string& voiceType, Trigger trigger)
@@ -464,14 +473,64 @@ namespace
     }
 
     // Worker thread only: owns the archive cache, so no lock is held during disk I/O.
+    static std::vector<std::string> WemPathCandidates(const std::string& wemPath)
+    {
+        std::vector<std::string> out;
+        auto add = [&](std::string s) {
+            if (s.empty()) return;
+            s = ba2::Normalize(s);
+            if (std::find(out.begin(), out.end(), s) == out.end()) out.push_back(std::move(s));
+        };
+
+        add(wemPath);
+
+        // Basename only.
+        const auto norm = ba2::Normalize(wemPath);
+        const auto slash = norm.find_last_of('/');
+        const std::string base = (slash == std::string::npos) ? norm : norm.substr(slash + 1);
+        add(base);
+
+        // Starfield - WwiseSounds*.ba2 stores streamed WEMs by numeric Wwise Id.
+        // CSV may carry SoundBanksInfo shortnames like
+        //   sfx/voc/player/female/voc_player_f_onhit_09_10c4c929.wem
+        // where the trailing token can be a hex/numeric id. Try <token>.wem.
+        const auto dot = base.find_last_of('.');
+        const std::string stem = (dot == std::string::npos) ? base : base.substr(0, dot);
+        const auto us = stem.find_last_of('_');
+        if (us != std::string::npos && us + 1 < stem.size()) {
+            const std::string tail = stem.substr(us + 1);
+            bool hex = !tail.empty();
+            for (char c : tail) {
+                const bool isHex = (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f');
+                if (!isHex) { hex = false; break; }
+            }
+            if (hex) {
+                add(tail + ".wem");
+                try {
+                    const auto val = std::stoul(tail, nullptr, 16);
+                    add(std::to_string(val) + ".wem");
+                } catch (...) {}
+            }
+        }
+
+        bool numeric = !stem.empty();
+        for (char c : stem) { if (c < '0' || c > '9') { numeric = false; break; } }
+        if (numeric) add(stem + ".wem");
+
+        return out;
+    }
+
     std::optional<std::vector<std::uint8_t>> LoadWemBytes(const std::string& wemPath)
     {
         const auto dataDir = g_state.dataDir;  // written once, before the worker starts
+        const auto candidates = WemPathCandidates(wemPath);
 
         // 1) Loose file in Data/ (useful for dev/testing).
-        const auto loose = dataDir / std::filesystem::path(ba2::Normalize(wemPath));
-        if (std::filesystem::exists(loose)) {
-            return ReadFileBytes(loose);
+        for (const auto& cand : candidates) {
+            const auto loose = dataDir / std::filesystem::path(cand);
+            if (std::filesystem::exists(loose)) {
+                return ReadFileBytes(loose);
+            }
         }
 
         // 2) Voice and WwiseSounds BA2 archives of the base game and Shattered Space.
@@ -507,8 +566,16 @@ namespace
                     REX::WARN("{}: could not index '{}' (missing, or not a BTDX v2 GNRL archive).", kPluginName, name);
                 }
             }
-            if (auto bytes = it->second.Read(wemPath)) {
-                return bytes;
+            for (const auto& cand : candidates) {
+                if (auto bytes = it->second.Read(cand)) {
+                    return bytes;
+                }
+            }
+            // Final fallback: suffix match (handles numeric-id storage layouts).
+            for (const auto& cand : candidates) {
+                if (auto bytes = it->second.ReadBySuffix(cand)) {
+                    return bytes;
+                }
             }
         }
         return std::nullopt;
@@ -845,10 +912,7 @@ namespace
         if (ship) {
             auto* pilot = ship->GetSpaceshipPilot();
             isPilot = pilot && pilot == static_cast<RE::Actor*>(player);
-            if (!isPilot) {
-                REX::INFO("{}: Vehicle detection: in spaceship/vehicle but not pilot (ship={:X}, pilot={:X})",
-                    kPluginName, (uintptr_t)ship, (uintptr_t)pilot);
-            }
+            // Do not log non-pilot ship occupancy here: this runs every monitor tick and floods logs.
         }
         current.piloting = isPilot;
         current.health = player->GetActorValue(*values->health);
@@ -915,6 +979,24 @@ namespace
             }
         }
 
+        // REV-8 / ground vehicle boarding: Papyrus increments SSF_VehicleTriggerCounter on sit.
+        {
+            int vcounter = -1;
+            {
+                std::scoped_lock lock(g_state.mtx);
+                if (g_state.globVehicleCounter) vcounter = ReadGlobalInt(g_state.globVehicleCounter, -1);
+            }
+            if (vcounter > g_state.lastVehicleCounter) {
+                g_state.lastVehicleCounter = vcounter;
+                if (vcounter > 0) {
+                    std::scoped_lock lock(g_state.mtx);
+                    g_state.pendingVehicleDelay = true;
+                    g_state.pendingVehicleFire = std::chrono::steady_clock::now() + std::chrono::milliseconds(3200);
+                    REX::INFO("{}: Vehicle sit signal received (counter={}), scheduling vehicle trigger", kPluginName, vcounter);
+                }
+            }
+        }
+
         // Sustained combat: if the player is still in combat and the combat
         // cooldown has expired, fire a follow-up combat callout directly from C++.
         // This ensures combat lines keep playing during a long firefight even
@@ -924,7 +1006,15 @@ namespace
             const auto now = std::chrono::steady_clock::now();
             const auto last = g_state.lastPlay[kCombat];
             bool shouldFire = false;
-            if (current.combat && current.health > 0) {
+            auto* ui = RE::UI::GetSingleton();
+            const bool inBlockingMenu = ui && (
+                ui->IsMenuOpen("DialogueMenu") ||
+                ui->IsMenuOpen("BarterMenu") ||
+                ui->IsMenuOpen("DataMenu") ||
+                ui->IsMenuOpen("PauseMenu") ||
+                ui->IsMenuOpen("MainMenu") ||
+                ui->IsMenuOpen("LoadingMenu"));
+            if (current.combat && current.health > 0 && !current.piloting && !inBlockingMenu) {
                 int combatCooldown = ReadGlobalInt(g_state.globTriggerCooldown[kCombat], kTriggers[kCombat].cooldown);
                 if (last.time_since_epoch().count() == 0 || now - last >= std::chrono::seconds(combatCooldown)) {
                     shouldFire = true;

@@ -880,59 +880,49 @@ Starfield.esm,Combat,GenericMaleYoungAdult,sound/voice/starfield.esm/genericmale
 Starfield.esm,Combat,GenericMaleYoungAdult,sound/voice/starfield.esm/genericmaleyoungadult/00663cc4.wem,Weapons free!
 Starfield.esm,Vehicle,GenericMaleYoungAdult,sound/voice/starfield.esm/genericmaleyoungadult/00dcd3ba.wem,All right. Let's go.
 Starfield.esm,Vehicle,GenericMaleYoungAdult,sound/voice/starfield.esm/genericmaleyoungadult/00372539.wem,Here we go!
-Starfield.esm,Thank you,PlayerVoiceFemale01,sound/voice/starfield.esm/playervoicefemale01/00266403.wem,Thank you so much.
-Starfield.esm,Take care,PlayerVoiceFemale01,sound/voice/starfield.esm/playervoicefemale01/0022b699.wem,"Take it easy, boss."
-Starfield.esm,Hit,PlayerVoiceFemale01,sound/voice/starfield.esm/playervoicefemale01/004c67aa.wem,Agh!
-Starfield.esm,Vehicle,PlayerVoiceFemale01,sound/voice/starfield.esm/playervoicefemale01/00b5d96f.wem,Hell yeah! Let's go!
-Starfield.esm,Vehicle,PlayerVoiceFemale01,sound/voice/starfield.esm/playervoicefemale01/0041ab59.wem,Let's go!
-Starfield.esm,Thank you,PlayerVoiceMale01,sound/voice/starfield.esm/playervoicemale01/00266403.wem,Thank you so much.
-Starfield.esm,Take care,PlayerVoiceMale01,sound/voice/starfield.esm/playervoicemale01/0022b699.wem,"Take it easy, boss."
-Starfield.esm,Hit,PlayerVoiceMale01,sound/voice/starfield.esm/playervoicemale01/004c67aa.wem,Agh!
-Starfield.esm,Vehicle,PlayerVoiceMale01,sound/voice/starfield.esm/playervoicemale01/00b5d96f.wem,Hell yeah! Let's go!
-Starfield.esm,Vehicle,PlayerVoiceMale01,sound/voice/starfield.esm/playervoicemale01/0041ab59.wem,Let's go!
 Starfield.esm,Vehicle,PlayerVoiceNonBinary01,sound/voice/starfield.esm/playervoicenonbinary01/00b5d96f.wem,Hell yeah! Let's go!
 Starfield.esm,Vehicle,PlayerVoiceNonBinary01,sound/voice/starfield.esm/playervoicenonbinary01/0041ab59.wem,Let's go!
-Starfield.esm,Oxygen,GenericFemaleEvenToned,sfx/voc/player/female/voc_player_f_lowoxygen_01_10c4c929.wem,Low oxygen
-Starfield.esm,Oxygen,GenericFemaleEvenToned,sfx/voc/player/female/voc_player_f_lowoxygen_05_10c4c929.wem,Low oxygen
-Starfield.esm,Oxygen,GenericFemaleEvenToned,sfx/voc/player/female/voc_player_f_lowoxygen_07_10c4c929.wem,Low oxygen
-Starfield.esm,Oxygen,GenericFemaleEvenToned,sfx/voc/player/female/voc_player_f_lowoxygen_08_10c4c929.wem,Low oxygen
-Starfield.esm,Oxygen,GenericFemaleEvenToned,sfx/voc/player/female/voc_player_f_outofbreath_01_10c4c929.wem,Out of breath
-Starfield.esm,Oxygen,GenericFemaleEvenToned,sfx/voc/player/female/voc_player_f_outofbreath_02_10c4c929.wem,Out of breath
-Starfield.esm,Oxygen,GenericFemaleEvenToned,sfx/voc/player/female/voc_player_f_outofbreath_03_10c4c929.wem,Out of breath
-Starfield.esm,Oxygen,GenericFemaleEvenToned,sfx/voc/player/female/voc_player_f_outofbreath_04_10c4c929.wem,Out of breath
-Starfield.esm,Oxygen,GenericFemaleEvenToned,sfx/voc/player/female/voc_player_f_outofbreath_06_10c4c929.wem,Out of breath
-Starfield.esm,Oxygen,GenericFemaleEvenToned,sfx/voc/player/female/voc_player_f_outofbreath_07_10c4c929.wem,Out of breath
-Starfield.esm,Oxygen,GenericMaleEvenToned,sfx/voc/player/male/voc_player_m_lowoxygen_01_10c4c929.wem,Low oxygen
-Starfield.esm,Oxygen,GenericMaleEvenToned,sfx/voc/player/male/voc_player_m_lowoxygen_02_10c4c929.wem,Low oxygen
-Starfield.esm,Oxygen,GenericMaleEvenToned,sfx/voc/player/male/voc_player_m_lowoxygen_03_10c4c929.wem,Low oxygen
-Starfield.esm,Oxygen,GenericMaleEvenToned,sfx/voc/player/male/voc_player_m_lowoxygen_04_10c4c929.wem,Low oxygen
-Starfield.esm,Oxygen,GenericMaleEvenToned,sfx/voc/player/male/voc_player_m_lowoxygen_05_10c4c929.wem,Low oxygen
-Starfield.esm,Oxygen,GenericMaleEvenToned,sfx/voc/player/male/voc_player_m_lowoxygen_06_10c4c929.wem,Low oxygen
-Starfield.esm,Oxygen,GenericMaleEvenToned,sfx/voc/player/male/voc_player_m_lowoxygen_07_10c4c929.wem,Low oxygen
-Starfield.esm,Oxygen,GenericMaleEvenToned,sfx/voc/player/male/voc_player_m_lowoxygen_08_10c4c929.wem,Low oxygen
-Starfield.esm,Oxygen,GenericMaleEvenToned,sfx/voc/player/male/voc_player_m_outofbreath_01_10c4c929.wem,Out of breath
-Starfield.esm,Oxygen,GenericMaleEvenToned,sfx/voc/player/male/voc_player_m_outofbreath_02_10c4c929.wem,Out of breath
-Starfield.esm,Oxygen,GenericMaleEvenToned,sfx/voc/player/male/voc_player_m_outofbreath_03_10c4c929.wem,Out of breath
-Starfield.esm,Oxygen,GenericMaleEvenToned,sfx/voc/player/male/voc_player_m_outofbreath_04_10c4c929.wem,Out of breath
-Starfield.esm,Oxygen,GenericMaleEvenToned,sfx/voc/player/male/voc_player_m_outofbreath_05_10c4c929.wem,Out of breath
-Starfield.esm,Hit,GenericFemaleEvenToned,sfx/voc/player/female/voc_player_f_onhit_01_10c4c929.wem,Hit
-Starfield.esm,Hit,GenericFemaleEvenToned,sfx/voc/player/female/voc_player_f_onhit_02_10c4c929.wem,Hit
-Starfield.esm,Hit,GenericFemaleEvenToned,sfx/voc/player/female/voc_player_f_onhit_03_10c4c929.wem,Hit
-Starfield.esm,Hit,GenericFemaleEvenToned,sfx/voc/player/female/voc_player_f_onhit_04_10c4c929.wem,Hit
-Starfield.esm,Hit,GenericFemaleEvenToned,sfx/voc/player/female/voc_player_f_onhit_05_10c4c929.wem,Hit
-Starfield.esm,Hit,GenericFemaleEvenToned,sfx/voc/player/female/voc_player_f_onhit_06_10c4c929.wem,Hit
-Starfield.esm,Hit,GenericFemaleEvenToned,sfx/voc/player/female/voc_player_f_onhit_07_10c4c929.wem,Hit
-Starfield.esm,Hit,GenericFemaleEvenToned,sfx/voc/player/female/voc_player_f_onhit_08_10c4c929.wem,Hit
-Starfield.esm,Hit,GenericFemaleEvenToned,sfx/voc/player/female/voc_player_f_onhit_09_10c4c929.wem,Hit
-Starfield.esm,Hit,GenericFemaleEvenToned,sfx/voc/player/female/voc_player_f_onhit_10_10c4c929.wem,Hit
-Starfield.esm,Hit,GenericFemaleEvenToned,sfx/voc/player/female/voc_player_f_env_affl_paingrunt_04_10c4c929.wem,Pain grunt
-Starfield.esm,Hit,GenericMaleEvenToned,sfx/voc/player/male/voc_player_m_onhit_01_10c4c929.wem,Hit
-Starfield.esm,Hit,GenericMaleEvenToned,sfx/voc/player/male/voc_player_m_onhit_02_10c4c929.wem,Hit
-Starfield.esm,Hit,GenericMaleEvenToned,sfx/voc/player/male/voc_player_m_onhit_03_10c4c929.wem,Hit
-Starfield.esm,Hit,GenericMaleEvenToned,sfx/voc/player/male/voc_player_m_onhit_04_10c4c929.wem,Hit
-Starfield.esm,Hit,GenericMaleEvenToned,sfx/voc/player/male/voc_player_m_onhit_05_10c4c929.wem,Hit
-Starfield.esm,Hit,GenericMaleEvenToned,sfx/voc/player/male/voc_player_m_onhit_06_10c4c929.wem,Hit
-Starfield.esm,Hit,GenericMaleEvenToned,sfx/voc/player/male/voc_player_m_onhit_07_10c4c929.wem,Hit
-Starfield.esm,Hit,GenericMaleEvenToned,sfx/voc/player/male/voc_player_m_onhit_08_10c4c929.wem,Hit
-Starfield.esm,Hit,GenericMaleEvenToned,sfx/voc/player/male/voc_player_m_onhit_09_10c4c929.wem,Hit
-Starfield.esm,Hit,GenericMaleEvenToned,sfx/voc/player/male/voc_player_m_env_affl_paingrunt_01_10c4c929.wem,Pain grunt
+Starfield.esm,Oxygen,GenericFemaleEvenToned,voc_player_f_lowoxygen_01_10c4c929.wem,Low oxygen
+Starfield.esm,Oxygen,GenericFemaleEvenToned,voc_player_f_lowoxygen_05_10c4c929.wem,Low oxygen
+Starfield.esm,Oxygen,GenericFemaleEvenToned,voc_player_f_lowoxygen_07_10c4c929.wem,Low oxygen
+Starfield.esm,Oxygen,GenericFemaleEvenToned,voc_player_f_lowoxygen_08_10c4c929.wem,Low oxygen
+Starfield.esm,Oxygen,GenericFemaleEvenToned,voc_player_f_outofbreath_01_10c4c929.wem,Out of breath
+Starfield.esm,Oxygen,GenericFemaleEvenToned,voc_player_f_outofbreath_02_10c4c929.wem,Out of breath
+Starfield.esm,Oxygen,GenericFemaleEvenToned,voc_player_f_outofbreath_03_10c4c929.wem,Out of breath
+Starfield.esm,Oxygen,GenericFemaleEvenToned,voc_player_f_outofbreath_04_10c4c929.wem,Out of breath
+Starfield.esm,Oxygen,GenericFemaleEvenToned,voc_player_f_outofbreath_06_10c4c929.wem,Out of breath
+Starfield.esm,Oxygen,GenericFemaleEvenToned,voc_player_f_outofbreath_07_10c4c929.wem,Out of breath
+Starfield.esm,Oxygen,GenericMaleEvenToned,voc_player_m_lowoxygen_01_10c4c929.wem,Low oxygen
+Starfield.esm,Oxygen,GenericMaleEvenToned,voc_player_m_lowoxygen_02_10c4c929.wem,Low oxygen
+Starfield.esm,Oxygen,GenericMaleEvenToned,voc_player_m_lowoxygen_03_10c4c929.wem,Low oxygen
+Starfield.esm,Oxygen,GenericMaleEvenToned,voc_player_m_lowoxygen_04_10c4c929.wem,Low oxygen
+Starfield.esm,Oxygen,GenericMaleEvenToned,voc_player_m_lowoxygen_05_10c4c929.wem,Low oxygen
+Starfield.esm,Oxygen,GenericMaleEvenToned,voc_player_m_lowoxygen_06_10c4c929.wem,Low oxygen
+Starfield.esm,Oxygen,GenericMaleEvenToned,voc_player_m_lowoxygen_07_10c4c929.wem,Low oxygen
+Starfield.esm,Oxygen,GenericMaleEvenToned,voc_player_m_lowoxygen_08_10c4c929.wem,Low oxygen
+Starfield.esm,Oxygen,GenericMaleEvenToned,voc_player_m_outofbreath_01_10c4c929.wem,Out of breath
+Starfield.esm,Oxygen,GenericMaleEvenToned,voc_player_m_outofbreath_02_10c4c929.wem,Out of breath
+Starfield.esm,Oxygen,GenericMaleEvenToned,voc_player_m_outofbreath_03_10c4c929.wem,Out of breath
+Starfield.esm,Oxygen,GenericMaleEvenToned,voc_player_m_outofbreath_04_10c4c929.wem,Out of breath
+Starfield.esm,Oxygen,GenericMaleEvenToned,voc_player_m_outofbreath_05_10c4c929.wem,Out of breath
+Starfield.esm,Hit,GenericFemaleEvenToned,voc_player_f_onhit_01_10c4c929.wem,Hit
+Starfield.esm,Hit,GenericFemaleEvenToned,voc_player_f_onhit_02_10c4c929.wem,Hit
+Starfield.esm,Hit,GenericFemaleEvenToned,voc_player_f_onhit_03_10c4c929.wem,Hit
+Starfield.esm,Hit,GenericFemaleEvenToned,voc_player_f_onhit_04_10c4c929.wem,Hit
+Starfield.esm,Hit,GenericFemaleEvenToned,voc_player_f_onhit_05_10c4c929.wem,Hit
+Starfield.esm,Hit,GenericFemaleEvenToned,voc_player_f_onhit_06_10c4c929.wem,Hit
+Starfield.esm,Hit,GenericFemaleEvenToned,voc_player_f_onhit_07_10c4c929.wem,Hit
+Starfield.esm,Hit,GenericFemaleEvenToned,voc_player_f_onhit_08_10c4c929.wem,Hit
+Starfield.esm,Hit,GenericFemaleEvenToned,voc_player_f_onhit_09_10c4c929.wem,Hit
+Starfield.esm,Hit,GenericFemaleEvenToned,voc_player_f_onhit_10_10c4c929.wem,Hit
+Starfield.esm,Hit,GenericFemaleEvenToned,voc_player_f_env_affl_paingrunt_04_10c4c929.wem,Pain grunt
+Starfield.esm,Hit,GenericMaleEvenToned,voc_player_m_onhit_01_10c4c929.wem,Hit
+Starfield.esm,Hit,GenericMaleEvenToned,voc_player_m_onhit_02_10c4c929.wem,Hit
+Starfield.esm,Hit,GenericMaleEvenToned,voc_player_m_onhit_03_10c4c929.wem,Hit
+Starfield.esm,Hit,GenericMaleEvenToned,voc_player_m_onhit_04_10c4c929.wem,Hit
+Starfield.esm,Hit,GenericMaleEvenToned,voc_player_m_onhit_05_10c4c929.wem,Hit
+Starfield.esm,Hit,GenericMaleEvenToned,voc_player_m_onhit_06_10c4c929.wem,Hit
+Starfield.esm,Hit,GenericMaleEvenToned,voc_player_m_onhit_07_10c4c929.wem,Hit
+Starfield.esm,Hit,GenericMaleEvenToned,voc_player_m_onhit_08_10c4c929.wem,Hit
+Starfield.esm,Hit,GenericMaleEvenToned,voc_player_m_onhit_09_10c4c929.wem,Hit
+Starfield.esm,Hit,GenericMaleEvenToned,voc_player_m_env_affl_paingrunt_01_10c4c929.wem,Pain grunt
