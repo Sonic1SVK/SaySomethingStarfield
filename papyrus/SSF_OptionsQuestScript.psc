@@ -63,11 +63,16 @@ Event Actor.OnPlayerLoadGame(Actor akSender)
 EndEvent
 
 Event Actor.OnSit(Actor akSender, ObjectReference akFurniture)
-    ; REV-8 / ground vehicle boarding: signal the SFSE plugin to consider a vehicle trigger.
-    ; The plugin still applies its own cooldown/chance/voice checks.
+    ; Vehicle/pilot-seat boarding: signal the SFSE plugin to consider a vehicle trigger.
+    ; Ignore ordinary benches/chairs. The plugin confirms real vehicle context.
     If akSender == Game.GetPlayer()
         If SSF_VehicleTriggerCounter != None
-            SSF_VehicleTriggerCounter.SetValue(SSF_VehicleTriggerCounter.GetValue() + 1.0)
+            SpaceshipReference ship = akSender.GetSpaceship()
+            If ship != None
+                ; Ship pilot seat / ship furniture sit: let plugin confirm piloting.
+                SSF_VehicleTriggerCounter.SetValue(SSF_VehicleTriggerCounter.GetValue() + 1.0)
+            EndIf
+            ; REV-8/ground vehicles: C++ PlayerCamera kVehicle fallback handles them.
         EndIf
     EndIf
 EndEvent

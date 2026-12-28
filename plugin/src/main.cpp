@@ -28,7 +28,7 @@
 namespace
 {
     constexpr std::string_view kPluginName = "SaySomethingStarfield";
-    constexpr std::string_view kPluginVersion = "1.3.1";
+    constexpr std::string_view kPluginVersion = "1.3.2";
     constexpr std::string_view kEspName = "SaySomethingStarfield.esm";
 
     // EditorIDs from SaySomethingStarfield.esm
@@ -990,12 +990,7 @@ namespace
             TrySpeak(kOxygen, "low oxygen");
         } else if (current.piloting && !previous.piloting) {
             REX::INFO("{}: Vehicle entry detected - piloting=true, scheduling ship intercom line in 3200ms", kPluginName);
-            // Vehicle (pilot seat): delay 3200 ms so cockpit chair SFX finishes first.
-            {
-                std::scoped_lock lock(g_state.mtx);
-                g_state.pendingVehicleDelay = true;
-                g_state.pendingVehicleFire = std::chrono::steady_clock::now() + std::chrono::milliseconds(3200);
-            }
+            ScheduleVehicleTrigger("ship pilot seat");
         } else if (!current.piloting && previous.piloting) {
             REX::INFO("{}: Vehicle exit detected - piloting=false", kPluginName);
         } else if (hazardChanging && !hazardWasChanging) {
@@ -1019,6 +1014,9 @@ namespace
         }
 
         // REV-8 / ground vehicle boarding: Papyrus increments SSF_VehicleTriggerCounter on sit.
+        // Only real vehicle/pilot-seat sits should trigger. Generic benches/chairs are ignored.
+        static std::chrono::steady_clock::time_point vehicleConfirmUntil{};
+        static bool vehicleConfirmPending = false;
         {
             int vcounter = -1;
             {
@@ -1028,7 +1026,13 @@ namespace
             if (vcounter > g_state.lastVehicleCounter) {
                 g_state.lastVehicleCounter = vcounter;
                 if (vcounter > 0) {
-                    ScheduleVehicleTrigger("Papyrus OnSit counter");
+                    if (current.piloting) {
+                        ScheduleVehicleTrigger("Papyrus OnSit (ship pilot seat)");
+                    } else {
+                        vehicleConfirmPending = true;
+                        vehicleConfirmUntil = now + std::chrono::seconds(2);
+                        REX::INFO("{}: Vehicle sit counter received; waiting for vehicle confirmation (pilot/camera)", kPluginName);
+                    }
                 }
             }
         }
@@ -1042,6 +1046,17 @@ namespace
             }
             if (inVehicleCamera && !wasInVehicleCamera) {
                 ScheduleVehicleTrigger("PlayerCamera kVehicle");
+                vehicleConfirmPending = false;
+            }
+            // If Papyrus reported a sit, confirm only when we actually enter a vehicle context.
+            if (vehicleConfirmPending) {
+                if (current.piloting || inVehicleCamera) {
+                    ScheduleVehicleTrigger(current.piloting ? "Papyrus OnSit confirmed (ship pilot)" : "Papyrus OnSit confirmed (vehicle camera)");
+                    vehicleConfirmPending = false;
+                } else if (now >= vehicleConfirmUntil) {
+                    REX::INFO("{}: Ignoring OnSit vehicle counter (not a vehicle/pilot seat)", kPluginName);
+                    vehicleConfirmPending = false;
+                }
             }
             wasInVehicleCamera = inVehicleCamera;
         }
