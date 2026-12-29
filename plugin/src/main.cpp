@@ -31,6 +31,20 @@ namespace
     constexpr std::string_view kPluginVersion = "1.4.0";
     constexpr std::string_view kEspName = "SaySomethingStarfield.esm";
 
+    // CommonLibSF generates the SFSEPlugin_Version export with
+    // SFSE::RUNTIME_LATEST. Keep the plugin explicitly pinned to Starfield
+    // 1.16.244.0 and fail the build if the dependency target drifts.
+    constexpr REL::Version kTargetRuntimeVersion{
+        SSF_TARGET_RUNTIME_VERSION_MAJOR,
+        SSF_TARGET_RUNTIME_VERSION_MINOR,
+        SSF_TARGET_RUNTIME_VERSION_PATCH,
+        SSF_TARGET_RUNTIME_VERSION_BUILD
+    };
+    static_assert(kTargetRuntimeVersion == REL::Version{ 1, 16, 244, 0 },
+        "SaySomethingStarfield targets Starfield runtime 1.16.244.0");
+    static_assert(SFSE::RUNTIME_LATEST == kTargetRuntimeVersion,
+        "CommonLibSF SFSE::RUNTIME_LATEST does not match Starfield 1.16.244.0");
+
     // EditorIDs from SaySomethingStarfield.esm
     constexpr std::string_view kGlobVoiceMode = "SSF_Glob_VoiceMode";
     constexpr std::string_view kGlobSpeakChance = "SSF_Glob_SpeakChance";
