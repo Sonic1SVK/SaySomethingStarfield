@@ -54,6 +54,13 @@ GlobalVariable Property SSF_Glob_HazardEnabled Auto Const Mandatory
 GameplayOption Property SSF_HazardCooldown Auto Const Mandatory
 GlobalVariable Property SSF_Glob_HazardCooldown Auto Const Mandatory
 
+GameplayOption Property SSF_EnableLoot Auto Const Mandatory
+GlobalVariable Property SSF_Glob_EnableLoot Auto Const Mandatory
+GameplayOption Property SSF_LootCooldown Auto Const Mandatory
+GlobalVariable Property SSF_Glob_LootCooldown Auto Const Mandatory
+GlobalVariable Property SSF_Glob_LastLootFormID Auto Const Mandatory
+GlobalVariable Property SSF_Glob_LootTriggerCounter Auto Const Mandatory
+
 Event OnQuestInit()
     RegisterEvents()
 EndEvent
@@ -87,9 +94,22 @@ Function RegisterEvents()
     RegisterForRemoteEvent(Game.GetPlayer(), "OnPlayerLoadGame")
     RegisterForRemoteEvent(Game.GetPlayer(), "OnCombatStateChanged")
     RegisterForRemoteEvent(Game.GetPlayer(), "OnSit")
+    RegisterForRemoteEvent(Game.GetPlayer(), "OnItemAdded")
     RegisterForHitEvent(Game.GetPlayer())
+    AddInventoryEventFilter(None)
     Sync()
 EndFunction
+
+Event ObjectReference.OnItemAdded(ObjectReference akSender, Form akBaseItem, int aiItemCount, ObjectReference akItemReference, ObjectReference akSourceContainer, int aiTransferReason)
+    If akSender == Game.GetPlayer() && akSourceContainer != None && akBaseItem != None
+        If SSF_Glob_LastLootFormID != None
+            SSF_Glob_LastLootFormID.SetValue(akBaseItem.GetFormID() as float)
+        EndIf
+        If SSF_Glob_LootTriggerCounter != None
+            SSF_Glob_LootTriggerCounter.SetValue(SSF_Glob_LootTriggerCounter.GetValue() + 1.0)
+        EndIf
+    EndIf
+EndEvent
 
 Event Actor.OnCombatStateChanged(Actor akSender, Actor akTarget, int aeCombatState)
     If aeCombatState == 1
@@ -128,6 +148,8 @@ Function Sync()
     CopyOption(SSF_OxygenCooldown, SSF_Glob_OxygenCooldown)
     CopyOption(SSF_HazardEnabled, SSF_Glob_HazardEnabled)
     CopyOption(SSF_HazardCooldown, SSF_Glob_HazardCooldown)
+    CopyOption(SSF_EnableLoot, SSF_Glob_EnableLoot)
+    CopyOption(SSF_LootCooldown, SSF_Glob_LootCooldown)
     If SSF_VoiceMode != None && SSF_Glob_VoiceMode != None
         SSF_Glob_VoiceMode.SetValue(SSF_VoiceMode.GetValue())
     EndIf

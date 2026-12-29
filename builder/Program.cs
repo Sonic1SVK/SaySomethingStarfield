@@ -79,6 +79,14 @@ static class Program
             globClearLog.Data = 0f;
             var globEnabled = mod.Globals.AddNew("SSF_Glob_Enabled");
             globEnabled.Data = 1f; // default: enabled
+            var globEnableLoot = mod.Globals.AddNew("SSF_Glob_EnableLoot");
+            globEnableLoot.Data = 1f; // default: loot reactions enabled
+            var globLootCooldown = mod.Globals.AddNew("SSF_Glob_LootCooldown");
+            globLootCooldown.Data = 25f;
+            var globLastLootFormID = mod.Globals.AddNew("SSF_Glob_LastLootFormID");
+            globLastLootFormID.Data = 0f;
+            var globLootTriggerCounter = mod.Globals.AddNew("SSF_Glob_LootTriggerCounter");
+            globLootTriggerCounter.Data = 0f;
 
             // -----------------------------------------------------------------
             // Gameplay Options (native Settings > Gameplay Options).
@@ -160,6 +168,27 @@ static class Program
                 triggerProps.Add(($"SSF_Glob_{trigger}Enabled", enabledGlobal.FormKey));
                 triggerProps.Add(($"SSF_Glob_{trigger}Cooldown", cooldownGlobal.FormKey));
             }
+
+            var optEnableLoot = GameplayOptions.Bool(
+                mod,
+                editorId: "SSF_EnableLoot",
+                name: "Say Something: Loot reactions",
+                description: "Play a celebration voice line when looting Rare, Epic or Legendary items.",
+                defaultOn: true);
+            var optLootCooldown = GameplayOptions.Number(
+                mod,
+                editorId: "SSF_LootCooldown",
+                name: "Say Something: Loot lines cooldown",
+                description: "Minimum seconds between loot reaction lines.",
+                min: 5, max: 120, step: 5, defaultValue: 25);
+            groupOptions.Add(optEnableLoot);
+            groupOptions.Add(optLootCooldown);
+            triggerProps.Add(("SSF_EnableLoot", optEnableLoot.FormKey));
+            triggerProps.Add(("SSF_Glob_EnableLoot", globEnableLoot.FormKey));
+            triggerProps.Add(("SSF_LootCooldown", optLootCooldown.FormKey));
+            triggerProps.Add(("SSF_Glob_LootCooldown", globLootCooldown.FormKey));
+            triggerProps.Add(("SSF_Glob_LastLootFormID", globLastLootFormID.FormKey));
+            triggerProps.Add(("SSF_Glob_LootTriggerCounter", globLootTriggerCounter.FormKey));
 
             groupOptions.Add(optClearLog);
             GameplayOptions.Group(mod, "SSF_OptionsGroup", "Say Something, Starfield", groupOptions);

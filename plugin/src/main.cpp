@@ -28,7 +28,7 @@
 namespace
 {
     constexpr std::string_view kPluginName = "SaySomethingStarfield";
-    constexpr std::string_view kPluginVersion = "1.3.2";
+    constexpr std::string_view kPluginVersion = "1.4.0";
     constexpr std::string_view kEspName = "SaySomethingStarfield.esm";
 
     // EditorIDs from SaySomethingStarfield.esm
@@ -37,6 +37,8 @@ namespace
     constexpr std::string_view kGlobCooldown = "SSF_Glob_Cooldown";
     constexpr std::string_view kGlobCombatCounter = "SSF_CombatTriggerCounter";
     constexpr std::string_view kGlobVehicleCounter = "SSF_VehicleTriggerCounter";
+    constexpr std::string_view kGlobLootCounter = "SSF_Glob_LootTriggerCounter";
+    constexpr std::string_view kGlobLastLootFormID = "SSF_Glob_LastLootFormID";
     constexpr std::string_view kGlobVolumeGlobal = "SSF_VolumeGlobal";
     constexpr std::string_view kGlobEnabled = "SSF_Enabled";
     constexpr std::string_view kGlobClearLog = "SSF_Glob_ClearLog";
@@ -54,7 +56,7 @@ namespace
 
     // Menu is the v1.0 trigger. The others come from polling the player on the game thread,
     // because CommonLibSF has no address for the combat, hit or furniture event sources.
-    enum Trigger : std::size_t { kMenu, kCombat, kHit, kVehicle, kOxygen, kHazard, kTriggerCount };
+    enum Trigger : std::size_t { kMenu, kCombat, kHit, kVehicle, kOxygen, kHazard, kLoot, kTriggerCount };
 
     struct TriggerInfo
     {
@@ -71,6 +73,7 @@ namespace
         { "Vehicle", true, 30 },
         { "Oxygen", true, 45 },
         { "Hazard", false, 60 },
+        { "Loot", true, 25 },
     } };
 
     struct VoiceRow
@@ -114,11 +117,14 @@ namespace
         RE::TESGlobal* globCooldown{ nullptr };
         RE::TESGlobal* globCombatCounter{ nullptr };
         RE::TESGlobal* globVehicleCounter{ nullptr };
+        RE::TESGlobal* globLootCounter{ nullptr };
+        RE::TESGlobal* globLastLootFormID{ nullptr };
         RE::TESGlobal* globVolumeGlobal{ nullptr };
         RE::TESGlobal* globMasterEnabled{ nullptr };  // master SSF_Enabled
         RE::TESGlobal* globClearLog{ nullptr };
         int lastCombatCounter = -1;
         int lastVehicleCounter = -1;
+        int lastLootCounter = -1;
         std::string menuFilter;
         bool pendingMenuDelay{ false };
         std::string pendingMenuName;
@@ -350,11 +356,18 @@ namespace
         auto* cd = RE::TESGlobal::LookupByEditorID<RE::TESGlobal>(kGlobCooldown);
         auto* cc = RE::TESGlobal::LookupByEditorID<RE::TESGlobal>(kGlobCombatCounter);
         auto* vtc = RE::TESGlobal::LookupByEditorID<RE::TESGlobal>(kGlobVehicleCounter);
+        auto* lc = RE::TESGlobal::LookupByEditorID<RE::TESGlobal>(kGlobLootCounter);
+        auto* llf = RE::TESGlobal::LookupByEditorID<RE::TESGlobal>(kGlobLastLootFormID);
         auto* vg = RE::TESGlobal::LookupByEditorID<RE::TESGlobal>(kGlobVolumeGlobal);
         auto* ge = RE::TESGlobal::LookupByEditorID<RE::TESGlobal>(kGlobEnabled);
         auto* cl = RE::TESGlobal::LookupByEditorID<RE::TESGlobal>(kGlobClearLog);
         std::scoped_lock lock(g_state.mtx);
         for (std::size_t i = kCombat; i < kTriggerCount; ++i) {
+            if (i == kLoot) {
+                g_state.globEnabled[i] = RE::TESGlobal::LookupByEditorID<RE::TESGlobal>("SSF_Glob_EnableLoot");
+                g_state.globTriggerCooldown[i] = RE::TESGlobal::LookupByEditorID<RE::TESGlobal>("SSF_Glob_LootCooldown");
+                continue;
+            }
             const std::string stem = std::string("SSF_Glob_") + kTriggers[i].name;
             g_state.globEnabled[i] = RE::TESGlobal::LookupByEditorID<RE::TESGlobal>(stem + "Enabled");
             g_state.globTriggerCooldown[i] = RE::TESGlobal::LookupByEditorID<RE::TESGlobal>(stem + "Cooldown");
@@ -364,10 +377,12 @@ namespace
         g_state.globCooldown = cd;
         g_state.globCombatCounter = cc;
         g_state.globVehicleCounter = vtc;
+        g_state.globLootCounter = lc;
+        g_state.globLastLootFormID = llf;
         g_state.globVolumeGlobal = vg;
         g_state.globMasterEnabled = ge;
         g_state.globClearLog = cl;
-        g_state.globalsCached = (vm || vc || cd || cc || vg || ge);
+        g_state.globalsCached = (vm || vc || cd || cc || lc || llf || vg || ge);
         REX::INFO("{}: globals cached (VoiceMode={}, Chance={}, Cooldown={})",
             kPluginName,
             vm ? std::to_string(vm->GetValue()) : std::string("missing"),
@@ -379,6 +394,33 @@ namespace
     {
         if (!g) return fallback;
         return static_cast<int>(std::lround(g->GetValue()));
+    }
+
+    bool KeywordEditorIdIndicatesRarity(std::string_view editorId)
+    {
+        const auto lower = ToLower(std::string(editorId));
+        return lower.find("rare") != std::string::npos ||
+               lower.find("epic") != std::string::npos ||
+               lower.find("legendary") != std::string::npos;
+    }
+
+    bool FormHasRarityKeyword(RE::TESForm* form)
+    {
+        if (!form) return false;
+        auto* keywordForm = starfield_cast<RE::BGSKeywordForm*>(form);
+        if (!keywordForm) return false;
+        const auto count = keywordForm->keywords.size();
+        for (std::uint32_t i = 0; i < count; ++i) {
+            auto* keyword = keywordForm->keywords[i];
+            if (!keyword) continue;
+            const char* edid = keyword->GetFormEditorID();
+            if (!edid || !*edid) continue;
+            if (KeywordEditorIdIndicatesRarity(edid)) {
+                REX::INFO("{}: form {:08X} has rarity keyword '{}'", kPluginName, form->GetFormID(), edid);
+                return true;
+            }
+        }
+        return false;
     }
 
     bool IsPlayerFemale()
@@ -426,8 +468,9 @@ namespace
         case kVehicle: return c == "vehicle";
         case kOxygen: return c == "oxygen";
         case kHazard: return c == "cold" || c == "heat";
+        case kLoot: return c == "loot";
         default:  // menus take only the conversational categories
-            return c != "combat" && c != "hit" && c != "vehicle" && c != "oxygen" && c != "cold" && c != "heat";
+            return c != "combat" && c != "hit" && c != "vehicle" && c != "oxygen" && c != "cold" && c != "heat" && c != "loot";
         }
     }
 
@@ -996,6 +1039,33 @@ namespace
         } else if (hazardChanging && !hazardWasChanging) {
             TrySpeak(kHazard, "environment");
         }
+        // Loot reactions: Papyrus increments SSF_Glob_LootTriggerCounter on
+        // OnItemAdded (container/corpse loot) and stores the base item FormID
+        // in SSF_Glob_LastLootFormID. Only rare/epic/legendary items trigger a line.
+        {
+            int lootCounter = -1;
+            RE::TESFormID lootFormID = 0;
+            {
+                std::scoped_lock lock(g_state.mtx);
+                if (g_state.globLootCounter) lootCounter = ReadGlobalInt(g_state.globLootCounter, -1);
+                if (g_state.globLastLootFormID) {
+                    const auto rawId = std::lround(g_state.globLastLootFormID->GetValue());
+                    if (rawId > 0) lootFormID = static_cast<RE::TESFormID>(rawId);
+                }
+            }
+            if (lootCounter > g_state.lastLootCounter) {
+                g_state.lastLootCounter = lootCounter;
+                if (lootCounter > 0 && lootFormID != 0) {
+                    auto* form = RE::TESForm::LookupByID(lootFormID);
+                    if (!form) {
+                        REX::INFO("{}: Loot ignored: form {:08X} lookup failed", kPluginName, lootFormID);
+                    } else if (FormHasRarityKeyword(form)) {
+                        TrySpeak(kLoot, "rare loot");
+                    }
+                }
+            }
+        }
+
         // Poll the SSF_CombatTriggerCounter TESGlobal (incremented by the
         // Papyrus quest when the player enters combat) to trigger the
         // Combat line. This is the routed path for combat starts.

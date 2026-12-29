@@ -75,6 +75,12 @@ xmake -y
 - Voice playback uses Wwise external source. The Wwise event name/ID is configurable in `SaySomethingStarfield.ini` because the exact event with an external-source slot can vary by setup.
 - `voice_index.csv` was generated from Starfield BA2/ESM voice data (no `.wem` extraction required).
 
+## Version 1.4.0
+
+- Loot reactions: looting a Rare, Epic or Legendary item from a container or corpse plays a short celebration line.
+- Gameplay Options: `Say Something: Loot reactions` (default on) and `Say Something: Loot lines cooldown` (5-120 seconds, default 25).
+- Needs `voice_index.csv` rows in the category `Loot`.
+
 ## Version 1.1.0
 
 - `VoiceMode` adds **Auto (match player gender)**, the new default.
