@@ -1,6 +1,6 @@
 set_xmakever("3.0.0")
 set_project("SaySomethingStarfield")
-set_version("1.4.1")
+set_version("1.4.2")
 set_arch("x64")
 set_languages("c++23")
 add_rules("mode.release")

@@ -75,6 +75,10 @@ xmake -y
 - Voice playback uses Wwise external source. The Wwise event name/ID is configurable in `SaySomethingStarfield.ini` because the exact event with an external-source slot can vary by setup.
 - `voice_index.csv` was generated from Starfield BA2/ESM voice data (no `.wem` extraction required).
 
+## Version 1.4.2
+
+- Plugin metadata is now fully version-independent: signature-based address independence with no Address Library dependency and no game-struct use, so the SFSE plugin loads safely in Creation Kit as well (same mechanism as SFMemoryThreadPoolTuning). No runtime `REL::ID` lookups are performed; combat/vehicle triggers go through Papyrus events.
+
 ## Version 1.4.1
 
 - Version-independent SFSE plugin metadata via Address Library V2 + 1.14.70 layout (requires the matching Address Library `versionlib-*.bin`).

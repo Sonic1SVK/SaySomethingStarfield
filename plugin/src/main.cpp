@@ -28,7 +28,7 @@
 namespace
 {
     constexpr std::string_view kPluginName = "SaySomethingStarfield";
-    constexpr std::string_view kPluginVersion = "1.4.1";
+    constexpr std::string_view kPluginVersion = "1.4.2";
     constexpr std::string_view kEspName = "SaySomethingStarfield.esm";
 
     // EditorIDs from SaySomethingStarfield.esm
@@ -1268,20 +1268,18 @@ namespace
     }
 }
 
-// Version-independent SFSE metadata: Address Library V2 lookups plus the
-// 1.14.70+ struct layout that CommonLibSF targets. No runtime version list is
-// pinned; SFSE resolves REL::ID against the matching versionlib-*.bin.
+// Version-independent SFSE metadata: signature-based independence with no
+// Address Library dependency and no game-struct use (same model as the
+// proven SFMemoryThreadPoolTuning plugin), so the DLL also loads safely in
+// Creation Kit. No runtime REL::ID lookups: combat/vehicle triggers are routed
+// through Papyrus events instead.
 SFSE_PLUGIN_VERSION = []() noexcept {
     SFSE::PluginVersionData v{};
-    v.PluginVersion({ 1, 4, 1, 0 });
+    v.PluginVersion({ 1, 4, 2, 0 });
     v.PluginName(kPluginName);
     v.AuthorName("Sonic1SVK");
-    v.UsesSigScanning(false);
-    v.UsesAddressLibrary(true);
-    v.HasNoStructUse(false);
-    v.IsLayoutDependent(true);
-    v.CompatibleVersions({ REL::Version{ 0, 0, 0, 0 } });
-    v.MinimumRequiredXSEVersion({ 0, 0, 0, 0 });
+    v.UsesSigScanning(true);
+    v.HasNoStructUse(true);
     return v;
 }();
 
