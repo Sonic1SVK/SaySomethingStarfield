@@ -75,6 +75,10 @@ xmake -y
 - Voice playback uses Wwise external source. The Wwise event name/ID is configurable in `SaySomethingStarfield.ini` because the exact event with an external-source slot can vary by setup.
 - `voice_index.csv` was generated from Starfield BA2/ESM voice data (no `.wem` extraction required).
 
+## Version 1.4.1
+
+- Version-independent SFSE plugin metadata via Address Library V2 + 1.14.70 layout (requires the matching Address Library `versionlib-*.bin`).
+
 ## Version 1.4.0
 
 - Loot reactions: looting a Rare, Epic or Legendary item from a container or corpse plays a short celebration line.

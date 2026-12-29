@@ -28,22 +28,8 @@
 namespace
 {
     constexpr std::string_view kPluginName = "SaySomethingStarfield";
-    constexpr std::string_view kPluginVersion = "1.4.0";
+    constexpr std::string_view kPluginVersion = "1.4.1";
     constexpr std::string_view kEspName = "SaySomethingStarfield.esm";
-
-    // CommonLibSF generates the SFSEPlugin_Version export with
-    // SFSE::RUNTIME_LATEST. Keep the plugin explicitly pinned to Starfield
-    // 1.16.244.0 and fail the build if the dependency target drifts.
-    constexpr REL::Version kTargetRuntimeVersion{
-        SSF_TARGET_RUNTIME_VERSION_MAJOR,
-        SSF_TARGET_RUNTIME_VERSION_MINOR,
-        SSF_TARGET_RUNTIME_VERSION_PATCH,
-        SSF_TARGET_RUNTIME_VERSION_BUILD
-    };
-    static_assert(kTargetRuntimeVersion == REL::Version{ 1, 16, 244, 0 },
-        "SaySomethingStarfield targets Starfield runtime 1.16.244.0");
-    static_assert(SFSE::RUNTIME_LATEST == kTargetRuntimeVersion,
-        "CommonLibSF SFSE::RUNTIME_LATEST does not match Starfield 1.16.244.0");
 
     // EditorIDs from SaySomethingStarfield.esm
     constexpr std::string_view kGlobVoiceMode = "SSF_Glob_VoiceMode";
@@ -1281,6 +1267,23 @@ namespace
         }
     }
 }
+
+// Version-independent SFSE metadata: Address Library V2 lookups plus the
+// 1.14.70+ struct layout that CommonLibSF targets. No runtime version list is
+// pinned; SFSE resolves REL::ID against the matching versionlib-*.bin.
+SFSE_PLUGIN_VERSION = []() noexcept {
+    SFSE::PluginVersionData v{};
+    v.PluginVersion({ 1, 4, 1, 0 });
+    v.PluginName(kPluginName);
+    v.AuthorName("Sonic1SVK");
+    v.UsesSigScanning(false);
+    v.UsesAddressLibrary(true);
+    v.HasNoStructUse(false);
+    v.IsLayoutDependent(true);
+    v.CompatibleVersions({ REL::Version{ 0, 0, 0, 0 } });
+    v.MinimumRequiredXSEVersion({ 0, 0, 0, 0 });
+    return v;
+}();
 
 SFSE_PLUGIN_LOAD(const SFSE::LoadInterface* a_sfse)
 {
