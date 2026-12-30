@@ -83,7 +83,7 @@ xmake -y
 - Fix: master **Enabled** switch now reads `SSF_Glob_Enabled` (Gameplay Option mirror) instead of the wrong global name.
 - Fix: loot trigger now reacts only to **weapons/armor** with rare/epic/legendary rarity (avoids false positives like crafting resources).
 - Fix: builder lock path is stable in CI (`builder/SaySomethingStarfield.ids.lock.json`) and CI fails if records are missing from the lock.
-- Volume slider value is synced but runtime Wwise volume scaling is not implemented yet (logged once).
+- Volume slider is now applied at runtime (percent multiplier via Wwise output bus volume, Address Library/CommonLibSF).
 - Plugin metadata/version cleanup.
 
 ## Version 1.5.1

@@ -759,32 +759,18 @@ namespace
         return RE::BGSAudio::AkCodecID::kVorbis;
     }
 
-    // Wwise SDK: AK::SoundEngine::SetGameObjectOutputBusVolume
-    // Signature (Wwise SDK): void SetGameObjectOutputBusVolume(AkGameObjectID in_emitterObjID, AkGameObjectID in_listenerObjID, AkReal32 in_fControlValue)
-    // The pinned CommonLibSF headers do not expose this function; it is declared here
-    // with the Wwise SDK signature so the call site is explicit.
-    void SetGameObjectOutputBusVolume(std::uint64_t, std::uint64_t, float)
-    {
-        static std::atomic<bool> warned{ false };
-        if (!warned.exchange(true)) {
-            REX::WARN("{}: VolumePercent is stored/synced but runtime Wwise volume scaling is not implemented in this build.", kPluginName);
-        }
-    }
-
-    // Apply the SSF_VolumeGlobal volume (percent) as a multiplier on the player's
-    // Wwise game object output bus volume.
-    void ApplyVolumeScale()
+    // Apply the SSF_VolumeGlobal volume (percent) as a multiplier on the target
+    // Wwise game object output bus volume. (Address Library / CommonLibSF)
+    void ApplyVolumeScale(std::uint64_t gameObject = RE::BGSAudio::AkSoundEngine::kPlayerGameObject)
     {
         int volumePercent = g_state.settings.volumePercent;
         {
             std::scoped_lock lock(g_state.mtx);
             if (g_state.globVolumeGlobal) volumePercent = ReadGlobalInt(g_state.globVolumeGlobal, g_state.settings.volumePercent);
         }
+        volumePercent = std::clamp(volumePercent, 10, 200);
         const float multiplier = static_cast<float>(volumePercent) / 100.0f;
-        SetGameObjectOutputBusVolume(
-            RE::BGSAudio::AkSoundEngine::kPlayerGameObject,
-            0,  // invalid listener ID: apply to all connected listeners
-            multiplier);
+        RE::BGSAudio::AkSoundEngine::SetGameObjectOutputBusVolume(gameObject, 0, multiplier);
     }
 
     // Post a Wwise external source on a specific game object.
@@ -833,7 +819,7 @@ namespace
         }
 
         // Apply the volume setting (SSF_VolumeGlobal -> multiplier) before posting.
-        ApplyVolumeScale();
+        ApplyVolumeScale(effectiveGameObject);
 
         // Try the configured event first, then the fallback.
         for (const auto id : { eventId, fallbackId }) {
