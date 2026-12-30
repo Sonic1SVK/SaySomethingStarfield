@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <array>
+#include <intrin.h>
 #include <atomic>
 #include <cctype>
 #include <chrono>
@@ -29,7 +30,7 @@
 namespace
 {
     constexpr std::string_view kPluginName = "SaySomethingStarfield";
-    constexpr std::string_view kPluginVersion = "1.5.2";
+    constexpr std::string_view kPluginVersion = "1.5.3";
     constexpr std::string_view kEspName = "SaySomethingStarfield.esm";
 
     // EditorIDs from SaySomethingStarfield.esm
@@ -759,32 +760,58 @@ namespace
         return RE::BGSAudio::AkCodecID::kVorbis;
     }
 
-    // Wwise SDK: AK::SoundEngine::SetGameObjectOutputBusVolume
-    // Signature (Wwise SDK): void SetGameObjectOutputBusVolume(AkGameObjectID in_emitterObjID, AkGameObjectID in_listenerObjID, AkReal32 in_fControlValue)
-    // The pinned CommonLibSF headers do not expose this function; it is declared here
-    // with the Wwise SDK signature so the call site is explicit.
-    void SetGameObjectOutputBusVolume(std::uint64_t, std::uint64_t, float)
+    // --- Runtime volume (percent) via Wwise internal bus-volume message ---
+    // PDO-style (Address Library / REL IDs). We send AK_MSG_BUS_VOLUME to the
+    // engine queue for our target game object. Percent -> linear multiplier.
+    constexpr REL::ID kAkQueueID{ 874897 };
+    constexpr REL::ID kAkReserveID{ 150737 };
+    constexpr std::uint32_t kAkMsgBusVolume = 0x14;
+    constexpr std::uint32_t kAkMsgBusVolumeSize = 0x18;
+    constexpr std::size_t kAkQueueWriters = 0xA4;
+
+    using AkReserve_t = std::uint8_t* (*)(void*, std::uint32_t, std::uint32_t);
+    static AkReserve_t g_akReserve = nullptr;
+    static void** g_akQueue = nullptr;
+    static bool g_voiceVolumeReady = false;
+
+    void PrepareVoiceVolume()
     {
-        static std::atomic<bool> warned{ false };
-        if (!warned.exchange(true)) {
-            REX::WARN("{}: VolumePercent is stored/synced but runtime Wwise volume scaling is not implemented in this build.", kPluginName);
+        try {
+            g_akQueue = reinterpret_cast<void**>(REL::Relocation<std::uintptr_t>{ kAkQueueID }.address());
+            g_akReserve = reinterpret_cast<AkReserve_t>(REL::Relocation<std::uintptr_t>{ kAkReserveID }.address());
+            g_voiceVolumeReady = (g_akQueue != nullptr && g_akReserve != nullptr);
+            REX::INFO("{}: volume bus ready={}", kPluginName, g_voiceVolumeReady);
+        } catch (...) {
+            g_voiceVolumeReady = false;
+            REX::WARN("{}: volume bus init failed; volume slider will not affect runtime playback.", kPluginName);
         }
     }
 
-    // Apply the SSF_VolumeGlobal volume (percent) as a multiplier on the player's
-    // Wwise game object output bus volume.
-    void ApplyVolumeScale()
+    bool SendBusVolume(std::uint64_t a_object, float a_gain)
+    {
+        if (!g_voiceVolumeReady || !g_akQueue || !g_akReserve) return false;
+        auto* queue = static_cast<std::uint8_t*>(*g_akQueue);
+        if (!queue) return false;
+        auto* message = g_akReserve(queue, kAkMsgBusVolume, kAkMsgBusVolumeSize);
+        if (!message) return false;
+        const std::uint64_t everyListener = ~0ull;
+        std::memcpy(message + 0x4, &a_object, sizeof(a_object));
+        std::memcpy(message + 0xC, &everyListener, sizeof(everyListener));
+        std::memcpy(message + 0x14, &a_gain, sizeof(a_gain));
+        _InterlockedDecrement(reinterpret_cast<long volatile*>(queue + kAkQueueWriters));
+        return true;
+    }
+
+    void ApplyVolumeScale(std::uint64_t gameObject = RE::BGSAudio::AkSoundEngine::kPlayerGameObject)
     {
         int volumePercent = g_state.settings.volumePercent;
         {
             std::scoped_lock lock(g_state.mtx);
             if (g_state.globVolumeGlobal) volumePercent = ReadGlobalInt(g_state.globVolumeGlobal, g_state.settings.volumePercent);
         }
+        volumePercent = std::clamp(volumePercent, 0, 200);
         const float multiplier = static_cast<float>(volumePercent) / 100.0f;
-        SetGameObjectOutputBusVolume(
-            RE::BGSAudio::AkSoundEngine::kPlayerGameObject,
-            0,  // invalid listener ID: apply to all connected listeners
-            multiplier);
+        SendBusVolume(gameObject, multiplier);
     }
 
     // Post a Wwise external source on a specific game object.
@@ -833,7 +860,7 @@ namespace
         }
 
         // Apply the volume setting (SSF_VolumeGlobal -> multiplier) before posting.
-        ApplyVolumeScale();
+        ApplyVolumeScale(effectiveGameObject);
 
         // Try the configured event first, then the fallback.
         for (const auto id : { eventId, fallbackId }) {
@@ -1380,6 +1407,7 @@ namespace
                     }
                     if (needsCache) {
                         CacheGlobals();
+        PrepareVoiceVolume();
                     }
                     {
                         std::scoped_lock lock(g_state.mtx);
@@ -1453,7 +1481,7 @@ namespace
 // through Papyrus events instead.
 SFSE_PLUGIN_VERSION = []() noexcept {
     SFSE::PluginVersionData v{};
-    v.PluginVersion({ 1, 5, 2, 0 });
+    v.PluginVersion({ 1, 5, 3, 0 });
     v.PluginName(kPluginName);
     v.AuthorName("Sonic1SVK");
     v.UsesSigScanning(true);
