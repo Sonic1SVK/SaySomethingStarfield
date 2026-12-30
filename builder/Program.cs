@@ -213,7 +213,7 @@ static class Program
                 editorId: "SSF_TestVoice",
                 name: "Say Something: Test voice",
                 description: "Toggle ON to play one test voice line now (for volume/testing). Resets to OFF automatically.",
-                defaultValue: false);
+                defaultOn: false);
             groupOptions.Add(optClearLog);
             GameplayOptions.Group(mod, "SSF_OptionsGroup", "Say Something, Starfield", groupOptions);
 
