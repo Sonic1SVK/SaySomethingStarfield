@@ -1,52 +1,45 @@
-﻿# SaySomethingStarfield
+# SaySomethingStarfield
 
-A small Starfield mod that plays short vanilla voice lines in reaction to gameplay events.
+Small Starfield (SFSE) mod that makes the player character react with short vanilla voice lines during gameplay.
 
-## What it includes
+## What it does
 
-- **ESM builder** (`builder/`, C# / .NET 10, `Taosecurity.Starfield.BuildKit`)
-  - Reads `voice_index.csv`.
-  - Generates `SaySomethingStarfield.esm`.
-  - Creates native Gameplay Options (voice mode, chance, cooldowns, per-trigger toggles).
-  - Creates TESGlobal mirrors and a start-game-enabled quest (`SSF_OptionsQuest`) with the Papyrus sync script properties.
-  - Creates SoundMarker (SOUN) records mapped to the supported voice types and selected `voice_index.csv` rows.
+- Plays short vanilla voice lines on gameplay/menu events.
+- Supports multiple player voice modes (including auto/random selection).
+- Uses Gameplay Options in-game (with INI fallback for local/debug use).
+- Includes optional vendor/dialogue lip-flap (Cassiopeia Papyrus Extender morph pulse).
 
-- **Papyrus quest script** (`papyrus/SSF_OptionsQuestScript.psc`)
-  - Listens for `OnGameplayOptionChanged` and `OnPlayerLoadGame`.
-  - Copies `GameplayOption.GetValue()` into the TESGlobal mirrors (clean native pattern, no C++ struct offset guessing).
-  - Forwards safe gameplay events (combat, sit/vehicle, loot, throwable use and spell cast) as TESGlobal counters and FormIDs so the C++ plugin needs no version-specific event addresses.
-
-- **SFSE plugin** (`plugin/`, C++23, xmake, CommonLibSF)
-  - Reads TESGlobal values (Gameplay Options synced by Papyrus) with INI fallback.
-  - Triggers on supported menus and gameplay situations.
-  - Loads the matching WEM from `voice_index.csv` and reads bytes from `Starfield - Voices01/02.ba2` and `VoicesPatch`.
-  - Plays via `RE::BGSAudio::AkSoundEngine::PostEvent` using an external-source payload (Wwise external source).
+This is a reaction/bark mod, not a full voice-over system.
 
 ## Triggers
 
-- Menu reactions: `BarterMenu` / `DialogueMenu` / `DataMenu`.
-- Combat / hit / vehicle / oxygen / hazard (hazard off by default).
-- Loot reactions (rare/epic/legendary).
-- Grenade / mine throw (throwable WEAP detection).
-- Starborn power use (Supernova / other `Artifact_Power` spells).
+- **Menu/vendor:** `BarterMenu`, `DialogueMenu`, `DataMenu`
+- **Combat:** combat state / hit reactions
+- **Travel/state:** pilot seat, low oxygen, hazard (hazard is off by default)
+- **Loot:** rare/epic/legendary weapon or armor pickup
+- **Throwables:** grenade/mine throw
+- **Starborn powers:** Starborn power use (`Artifact_Power`)
 
-## Repository layout
+Cooldowns/chances are configurable.
 
-```text
-SaySomethingStarfield/
-  builder/                  # C# .NET 10 ESM builder (BuildKit)
-  papyrus/                  # Papyrus source + compiled PEX
-  plugin/                   # C++23 SFSE plugin (xmake + CommonLibSF)
-  voice_index.csv           # Voice line index (input for builder / runtime)
-  .github/workflows/build.yml
-```
+## In-game settings (Gameplay Options)
 
-## Build (GitHub Actions)
+Main options:
+- Enable/disable
+- Voice mode
+- Chance
+- Cooldown
+- Volume (%)
+- Per-trigger toggles/cooldowns (combat/hit/vehicle/oxygen/hazard/loot/throw/power)
+- **Test voice** (temporary debug toggle): plays one line for the current voice mode
 
-The workflow builds on `windows-latest`:
-- builds `SaySomethingStarfield.esm` with `dotnet`
-- builds `SaySomethingStarfield.dll` with `xmake` + MSVC (CommonLibSF)
-- packages `SaySomethingStarfield.zip` with:
+Notes:
+- Test voice is a temporary debug helper. Use **OFF -> ON** in-game (after loading a save) to trigger it.
+- Gameplay Options are synced by Papyrus to TESGlobal values; the C++ plugin reads those globals.
+
+## Installation (manual / MO2)
+
+Copy the package contents into the game `Data` layout (or install as MO2 mod):
 
 ```text
 Data/SaySomethingStarfield.esm
@@ -56,14 +49,69 @@ Data/SFSE/Plugins/SaySomethingStarfield/voice_index.csv
 Data/Scripts/SSF_OptionsQuestScript.pex
 ```
 
-## Local builder run (if .NET 10 SDK is installed)
+## How it works
 
+### 1. Builder (`builder/`)
+C#/.NET 10 BuildKit tool that generates `SaySomethingStarfield.esm` from `voice_index.csv`.
+
+It creates:
+- Gameplay Options (GPOF)
+- TESGlobal mirrors
+- Quest + script properties (`SSF_OptionsQuestScript`)
+- Sound Descriptors / sound records used by the mod
+
+The builder uses a stable ID lock: `builder/SaySomethingStarfield.ids.lock.json`.
+
+### 2. Papyrus (`papyrus/`)
+`SSF_OptionsQuestScript.psc`:
+- syncs Gameplay Option values to TESGlobals
+- forwards safe gameplay events (vehicle seat, item removed, spell cast) into globals/counters for the plugin
+- handles vendor lip-flap timer/morph pulse via Cassiopeia (`SetMorphValue`) when requested by plugin
+
+Compile the `.psc` and commit the `.pex` when changing script logic.
+
+### 3. SFSE plugin (`plugin/`)
+C++23 SFSE plugin (xmake + CommonLibSF):
+- reads globals/INI settings
+- detects supported menu/gameplay triggers
+- selects a line from `voice_index.csv`
+- reads `.wem` bytes from Starfield voice BA2s (`Starfield - Voices01/02.ba2`, `VoicesPatch.ba2`)
+- plays audio through Wwise external-source event (`PostEvent`)
+
+## Voice data (`voice_index.csv`)
+
+`voice_index.csv` is the source of truth for available lines.
+
+Columns:
+- `VoiceType` (e.g. `GenericFemaleEvenToned`, `NPCFSarahMorgan`)
+- `FormID`
+- `Dialogue`
+- `WEMPath` (game-relative path, e.g. `sound/voice/starfield.esm/.../xxxxxxxx.wem`)
+- `Category` (`Menu`, `Combat`, `Hit`, `Vehicle`, `Oxygen`, `Cold`, `Heat`, `Loot`, `Throw`, `Power`)
+
+When adding/changing lines:
+1. find a suitable line (StarfieldVoiceTool is useful for searching/exporting)
+2. update `voice_index.csv`
+3. rebuild ESM/package (CI does this automatically)
+4. if builder record layout changes, update/commit the lock file
+
+Tip: StarfieldVoiceTool CLI can search by plugin/voice type/text and export WAVs for listening before mapping.
+
+## Build
+
+### GitHub Actions (recommended)
+Workflow: `.github/workflows/build.yml`
+- builds ESM (`dotnet`)
+- compiles Papyrus (`PapyrusCompiler`)
+- builds DLL (`xmake` + CommonLibSF)
+- packages release zip
+
+### Local ESM build
 ```powershell
 dotnet run --project .\builder\SaySomethingBuilder.csproj -c Release -- .\out
 ```
 
-## Local plugin build (if xmake + MSVC are installed)
-
+### Local plugin build (requires MSVC + xmake + CommonLibSF setup)
 ```powershell
 git clone --recurse-submodules https://github.com/libxse/commonlibsf.git plugin\external\commonlibsf
 cd plugin
@@ -71,51 +119,18 @@ xmake f -p windows -a x64 -m release -y
 xmake -y
 ```
 
-## Notes
+## Important technical notes
 
-- The plugin uses the **safe** Gameplay Option sync pattern (GPOF -> Papyrus -> TESGlobal -> C++ reads TESGlobal). No raw BGSGameplayOption struct offset guessing.
-- Voice playback uses Wwise external source. The Wwise event name/ID is configurable in `SaySomethingStarfield.ini`.
-- `voice_index.csv` is the source of truth for available lines. If you change it, rebuild the ESM/package (GitHub Actions does this).
-- The plugin uses signature-based address independence with no Address Library dependency and no game-struct use; no runtime `REL::ID` lookups are performed.
+- **Volume control:** percent slider is applied at runtime through a Wwise bus-volume queue message (Address Library-dependent runtime addresses). This is the only current runtime Address Library/REL-ID dependent part.
+- **Lip sync:** current vendor lip movement is a Cassiopeia morph-flap MVP (not true FaceFX phoneme lip sync). Works only in `DialogueMenu`/`BarterMenu` context.
+- **No CK-face-synced NPC playback:** lines are played as player/external barks.
+- **Compatibility:** built for Starfield SFSE/CommonLibSF setup used by this repo; always test against your actual game version.
 
-## Version 1.5.2
+## Debugging
 
-- Fix: master **Enabled** switch now reads `SSF_Glob_Enabled` (Gameplay Option mirror) instead of the wrong global name.
-- Fix: loot trigger now reacts only to **weapons/armor** with rare/epic/legendary rarity (avoids false positives like crafting resources).
-- Fix: builder lock path is stable in CI (`builder/SaySomethingStarfield.ids.lock.json`) and CI fails if records are missing from the lock.
-- Volume slider (percent) is applied at runtime via Wwise bus-volume queue message (Address Library / REL IDs, PDO-style mechanism, percent multiplier).
-- Plugin metadata/version cleanup.
+- Plugin log: `Documents\My Games\Starfield\SFSE\Logs\SaySomethingStarfield.log`
+- Useful log lines: `volume bus ready=...`, `volume applied ...`, `Test voice: ...`, `playing ...`
 
-## Version 1.5.1
+## License
 
-- Vendor lip-flap MVP (optional): when a bark plays on vendor/dialogue interaction (`BarterMenu` / `DialogueMenu`), SSS requests a short mouth-flap animation through Cassiopeia Papyrus Extender (`SetMorphValue`). Soft dependency; if Cassiopeia is not installed, disable `LipSyncVendors` in INI.
-- This is not true FaceFX phoneme lip sync.
-
-## Version 1.5.0
-
-- Grenade / mine reactions: throwing a throwable plays a short warning line. Detected through the Papyrus `OnItemRemoved` event; only throwable WEAP records (keywords `InventoryCategoryWeaponThrowable` / `WeaponTypeThrown` / `WeaponTypeMine` or matching EditorID) trigger.
-- Starborn power reactions: casting a Starborn power (e.g. Supernova) plays a short reaction line. Detected through the Papyrus `OnSpellCast` event; only `Artifact_Power` / `ArtifactPower*` spells trigger.
-- New Gameplay Options: `Say Something: Grenade / mine lines` (default on, 10 s cooldown) and `Say Something: Starborn power lines` (default on, 20 s cooldown), plus matching `Throw*` / `Power*` INI fallbacks.
-- `voice_index.csv` now includes explicit `Throw` and `Power` categories (with fallback to `Combat` lines when no dedicated category row is found).
-- Added Constellation-mapped reaction lines (Andreja, Sarah Morgan, Barrett, Sam Coe) mapped to player voice types for throw/power reactions.
-
-## Version 1.4.2
-
-- Plugin metadata is now fully version-independent: signature-based address independence with no Address Library dependency and no game-struct use, so the SFSE plugin loads safely in Creation Kit as well. No runtime `REL::ID` lookups are performed; combat/vehicle triggers go through Papyrus events.
-
-## Version 1.4.1
-
-- Version-independent SFSE plugin metadata via Address Library V2 + 1.14.70 layout (requires the matching Address Library `versionlib-*.bin`).
-
-## Version 1.4.0
-
-- Loot reactions: looting a Rare, Epic or Legendary item from a container or corpse plays a short celebration line.
-- Gameplay Options: `Say Something: Loot reactions` (default on) and `Say Something: Loot lines cooldown` (5-120 seconds, default 25).
-
-## Version 1.1.0
-
-- `VoiceMode` adds **Auto (match player gender)**, the new default.
-- Combat, hurt, pilot seat and low oxygen lines, each with its own toggle and cooldown. Hazard lines are experimental and off by default.
-- Situations are detected by checking the player twice a second. Rovers and mechs are not detected.
-- The new triggers need `voice_index.csv` rows in the categories `Combat`, `Hit`, `Vehicle`, `Oxygen`, `Cold` and `Heat`.
-- After editing the `.psc`, recompile and commit `SSF_OptionsQuestScript.pex`.
+See `LICENSE`.
