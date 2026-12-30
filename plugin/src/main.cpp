@@ -30,7 +30,7 @@
 namespace
 {
     constexpr std::string_view kPluginName = "SaySomethingStarfield";
-    constexpr std::string_view kPluginVersion = "1.5.8";
+    constexpr std::string_view kPluginVersion = "1.5.9";
     constexpr std::string_view kEspName = "SaySomethingStarfield.esm";
 
     // EditorIDs from SaySomethingStarfield.esm
@@ -1372,7 +1372,7 @@ namespace
 
         // Test voice toggle (Gameplay Option): play one line for current voice mode.
         {
-            static bool lastTest = false;
+            static auto lastTestAt = std::chrono::steady_clock::time_point{};
             RE::TESGlobal* testGlob = nullptr;
             int mode = 0;
             {
@@ -1381,21 +1381,25 @@ namespace
                 mode = ReadGlobalInt(g_state.globVoiceMode, g_state.settings.voiceMode);
             }
             const bool testNow = testGlob && testGlob->value > 0.5f;
-            if (testNow && !lastTest) {
+            const auto now = std::chrono::steady_clock::now();
+            if (testNow && (lastTestAt.time_since_epoch().count() == 0 || now - lastTestAt >= std::chrono::seconds(2))) {
                 if (mode <= 0) mode = 6; // allow test even when mode is Off
                 const auto voiceType = ResolveVoiceTypeForMode(mode);
                 auto row = PickLine(voiceType, kMenu);
                 if (!row) row = PickLine(voiceType, kCombat);
                 if (!row) row = PickLine(voiceType, kLoot);
                 if (row) {
-                    REX::INFO("{}: Test voice: mode={} voiceType='{}' wem='{}'", kPluginName, mode, voiceType, row->wemPath);
+                    REX::INFO("{}: Test voice: mode={} voiceType='{}' wem='{}' line='{}'", kPluginName, mode, voiceType, row->wemPath, row->dialogue);
                     GetWorker().Submit(std::move(*row));
                 } else {
                     REX::WARN("{}: Test voice: no line found for voiceType='{}' (mode={})", kPluginName, voiceType, mode);
                 }
+                lastTestAt = now;
+                if (testGlob) testGlob->value = 0.0f;
+            } else if (testNow) {
+                // consume repeated value to avoid stuck state
                 if (testGlob) testGlob->value = 0.0f;
             }
-            lastTest = testNow;
         }
 
         // v1.2.6: Do NOT poll player->IsInCombat() for sustained combat (sticky/unreliable in SF 1.16.244).
@@ -1516,7 +1520,7 @@ namespace
 // through Papyrus events instead.
 SFSE_PLUGIN_VERSION = []() noexcept {
     SFSE::PluginVersionData v{};
-    v.PluginVersion({ 1, 5, 8, 0 });
+    v.PluginVersion({ 1, 5, 9, 0 });
     v.PluginName(kPluginName);
     v.AuthorName("Sonic1SVK");
     v.UsesSigScanning(true);
