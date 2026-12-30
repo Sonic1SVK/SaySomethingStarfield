@@ -30,7 +30,7 @@
 namespace
 {
     constexpr std::string_view kPluginName = "SaySomethingStarfield";
-    constexpr std::string_view kPluginVersion = "1.5.4";
+    constexpr std::string_view kPluginVersion = "1.5.5";
     constexpr std::string_view kEspName = "SaySomethingStarfield.esm";
 
     // EditorIDs from SaySomethingStarfield.esm
@@ -1513,12 +1513,12 @@ namespace
 // through Papyrus events instead.
 SFSE_PLUGIN_VERSION = []() noexcept {
     SFSE::PluginVersionData v{};
-    v.PluginVersion({ 1, 5, 4, 0 });
+    v.PluginVersion({ 1, 5, 5, 0 });
     v.PluginName(kPluginName);
     v.AuthorName("Sonic1SVK");
     v.UsesSigScanning(true);
-    v.UsesAddressLibrary(false);
-    v.HasNoStructUse(false);
+    v.UsesAddressLibrary(true);
+    v.IsLayoutDependent(true);
     return v;
 }();
 
