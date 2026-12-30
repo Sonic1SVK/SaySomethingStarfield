@@ -816,7 +816,7 @@ namespace
         volumePercent = std::clamp(volumePercent, 0, 200);
         const float multiplier = static_cast<float>(volumePercent) / 100.0f;
         const bool sent = SendBusVolume(gameObject, multiplier);
-        REX::DEBUG("{}: volume applied percent={} multiplier={:.2f} gameObject={} sent={}", kPluginName, volumePercent, multiplier, gameObject, sent);
+        REX::INFO("{}: volume applied percent={} multiplier={:.2f} gameObject={} sent={}", kPluginName, volumePercent, multiplier, gameObject, sent);
     }
 
     // Post a Wwise external source on a specific game object.
