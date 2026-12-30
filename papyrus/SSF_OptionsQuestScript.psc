@@ -85,6 +85,7 @@ GlobalVariable Property SSF_Glob_LastPowerFormID Auto Const Mandatory
 GlobalVariable Property SSF_Glob_LipSyncRequest Auto Const Mandatory
 
 float LastLipSyncRequest = 0.0
+float LastTestVoice = 0.0
 
 Event OnQuestInit()
     RegisterEvents()
@@ -273,6 +274,10 @@ Function Sync()
         SSF_Glob_ClearLog.SetValue(SSF_ClearLog.GetValue())
     EndIf
     If SSF_TestVoice != None && SSF_Glob_TestVoice != None
-        SSF_Glob_TestVoice.SetValue(SSF_TestVoice.GetValue())
+        float tv = SSF_TestVoice.GetValue()
+        If tv > 0.0 && LastTestVoice <= 0.0
+            SSF_Glob_TestVoice.SetValue(1.0)
+        EndIf
+        LastTestVoice = tv
     EndIf
 EndFunction
