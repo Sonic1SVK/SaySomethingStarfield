@@ -87,6 +87,16 @@ static class Program
             globLastLootFormID.Data = 0f;
             var globLootTriggerCounter = mod.Globals.AddNew("SSF_Glob_LootTriggerCounter");
             globLootTriggerCounter.Data = 0f;
+            var globThrowTriggerCounter = mod.Globals.AddNew("SSF_ThrowTriggerCounter");
+            globThrowTriggerCounter.Data = 0f;
+            var globLastThrowFormID = mod.Globals.AddNew("SSF_Glob_LastThrowFormID");
+            globLastThrowFormID.Data = 0f;
+            var globLastThrowReason = mod.Globals.AddNew("SSF_Glob_LastThrowReason");
+            globLastThrowReason.Data = 0f;
+            var globPowerTriggerCounter = mod.Globals.AddNew("SSF_PowerTriggerCounter");
+            globPowerTriggerCounter.Data = 0f;
+            var globLastPowerFormID = mod.Globals.AddNew("SSF_Glob_LastPowerFormID");
+            globLastPowerFormID.Data = 0f;
 
             // -----------------------------------------------------------------
             // Gameplay Options (native Settings > Gameplay Options).
@@ -151,6 +161,8 @@ static class Program
                          ("Combat", "Combat lines", true, 30), ("Hit", "Hurt lines", true, 20),
                          ("Vehicle", "Pilot seat lines", true, 30), ("Oxygen", "Low oxygen lines", true, 45),
                          ("Hazard", "Hazard lines", false, 60),
+                         ("Throw", "Grenade / mine lines", true, 10),
+                         ("Power", "Starborn power lines", true, 20),
                      })
             {
                 var enabledGlobal = mod.Globals.AddNew($"SSF_Glob_{trigger}Enabled");
@@ -256,6 +268,11 @@ static class Program
             script.Properties.Add(ObjectProp("SSF_Glob_ClearLog", globClearLog.FormKey));
             script.Properties.Add(ObjectProp("SSF_CombatTriggerCounter", globCombatCounter.FormKey));
             script.Properties.Add(ObjectProp("SSF_VehicleTriggerCounter", globVehicleCounter.FormKey));
+            script.Properties.Add(ObjectProp("SSF_ThrowTriggerCounter", globThrowTriggerCounter.FormKey));
+            script.Properties.Add(ObjectProp("SSF_Glob_LastThrowFormID", globLastThrowFormID.FormKey));
+            script.Properties.Add(ObjectProp("SSF_Glob_LastThrowReason", globLastThrowReason.FormKey));
+            script.Properties.Add(ObjectProp("SSF_PowerTriggerCounter", globPowerTriggerCounter.FormKey));
+            script.Properties.Add(ObjectProp("SSF_Glob_LastPowerFormID", globLastPowerFormID.FormKey));
             foreach (var (name, target) in triggerProps)
                 script.Properties.Add(ObjectProp(name, target));
             adapter.Scripts.Add(script);

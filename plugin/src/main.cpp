@@ -14,6 +14,7 @@
 #include <cstring>
 #include <filesystem>
 #include <fstream>
+#include <initializer_list>
 #include <memory>
 #include <mutex>
 #include <optional>
@@ -28,7 +29,7 @@
 namespace
 {
     constexpr std::string_view kPluginName = "SaySomethingStarfield";
-    constexpr std::string_view kPluginVersion = "1.4.2";
+    constexpr std::string_view kPluginVersion = "1.5.0";
     constexpr std::string_view kEspName = "SaySomethingStarfield.esm";
 
     // EditorIDs from SaySomethingStarfield.esm
@@ -39,6 +40,11 @@ namespace
     constexpr std::string_view kGlobVehicleCounter = "SSF_VehicleTriggerCounter";
     constexpr std::string_view kGlobLootCounter = "SSF_Glob_LootTriggerCounter";
     constexpr std::string_view kGlobLastLootFormID = "SSF_Glob_LastLootFormID";
+    constexpr std::string_view kGlobThrowCounter = "SSF_ThrowTriggerCounter";
+    constexpr std::string_view kGlobLastThrowFormID = "SSF_Glob_LastThrowFormID";
+    constexpr std::string_view kGlobLastThrowReason = "SSF_Glob_LastThrowReason";
+    constexpr std::string_view kGlobPowerCounter = "SSF_PowerTriggerCounter";
+    constexpr std::string_view kGlobLastPowerFormID = "SSF_Glob_LastPowerFormID";
     constexpr std::string_view kGlobVolumeGlobal = "SSF_VolumeGlobal";
     constexpr std::string_view kGlobEnabled = "SSF_Enabled";
     constexpr std::string_view kGlobClearLog = "SSF_Glob_ClearLog";
@@ -56,7 +62,7 @@ namespace
 
     // Menu is the v1.0 trigger. The others come from polling the player on the game thread,
     // because CommonLibSF has no address for the combat, hit or furniture event sources.
-    enum Trigger : std::size_t { kMenu, kCombat, kHit, kVehicle, kOxygen, kHazard, kLoot, kTriggerCount };
+    enum Trigger : std::size_t { kMenu, kCombat, kHit, kVehicle, kOxygen, kHazard, kLoot, kThrow, kPower, kTriggerCount };
 
     struct TriggerInfo
     {
@@ -74,6 +80,8 @@ namespace
         { "Oxygen", true, 45 },
         { "Hazard", false, 60 },
         { "Loot", true, 25 },
+        { "Throw", true, 10 },
+        { "Power", true, 20 },
     } };
 
     struct VoiceRow
@@ -119,12 +127,19 @@ namespace
         RE::TESGlobal* globVehicleCounter{ nullptr };
         RE::TESGlobal* globLootCounter{ nullptr };
         RE::TESGlobal* globLastLootFormID{ nullptr };
+        RE::TESGlobal* globThrowCounter{ nullptr };
+        RE::TESGlobal* globLastThrowFormID{ nullptr };
+        RE::TESGlobal* globLastThrowReason{ nullptr };
+        RE::TESGlobal* globPowerCounter{ nullptr };
+        RE::TESGlobal* globLastPowerFormID{ nullptr };
         RE::TESGlobal* globVolumeGlobal{ nullptr };
         RE::TESGlobal* globMasterEnabled{ nullptr };  // master SSF_Enabled
         RE::TESGlobal* globClearLog{ nullptr };
         int lastCombatCounter = -1;
         int lastVehicleCounter = -1;
         int lastLootCounter = -1;
+        int lastThrowCounter = -1;
+        int lastPowerCounter = -1;
         std::string menuFilter;
         bool pendingMenuDelay{ false };
         std::string pendingMenuName;
@@ -358,6 +373,11 @@ namespace
         auto* vtc = RE::TESGlobal::LookupByEditorID<RE::TESGlobal>(kGlobVehicleCounter);
         auto* lc = RE::TESGlobal::LookupByEditorID<RE::TESGlobal>(kGlobLootCounter);
         auto* llf = RE::TESGlobal::LookupByEditorID<RE::TESGlobal>(kGlobLastLootFormID);
+        auto* thc = RE::TESGlobal::LookupByEditorID<RE::TESGlobal>(kGlobThrowCounter);
+        auto* thf = RE::TESGlobal::LookupByEditorID<RE::TESGlobal>(kGlobLastThrowFormID);
+        auto* thr = RE::TESGlobal::LookupByEditorID<RE::TESGlobal>(kGlobLastThrowReason);
+        auto* pwc = RE::TESGlobal::LookupByEditorID<RE::TESGlobal>(kGlobPowerCounter);
+        auto* pwf = RE::TESGlobal::LookupByEditorID<RE::TESGlobal>(kGlobLastPowerFormID);
         auto* vg = RE::TESGlobal::LookupByEditorID<RE::TESGlobal>(kGlobVolumeGlobal);
         auto* ge = RE::TESGlobal::LookupByEditorID<RE::TESGlobal>(kGlobEnabled);
         auto* cl = RE::TESGlobal::LookupByEditorID<RE::TESGlobal>(kGlobClearLog);
@@ -379,6 +399,11 @@ namespace
         g_state.globVehicleCounter = vtc;
         g_state.globLootCounter = lc;
         g_state.globLastLootFormID = llf;
+        g_state.globThrowCounter = thc;
+        g_state.globLastThrowFormID = thf;
+        g_state.globLastThrowReason = thr;
+        g_state.globPowerCounter = pwc;
+        g_state.globLastPowerFormID = pwf;
         g_state.globVolumeGlobal = vg;
         g_state.globMasterEnabled = ge;
         g_state.globClearLog = cl;
@@ -421,6 +446,64 @@ namespace
             }
         }
         return false;
+    }
+
+    bool FormHasKeywordEditorID(RE::TESForm* form, std::initializer_list<std::string_view> editorIds)
+    {
+        if (!form) return false;
+        auto* keywordForm = starfield_cast<RE::BGSKeywordForm*>(form);
+        if (!keywordForm) return false;
+        const auto count = keywordForm->keywords.size();
+        for (std::uint32_t i = 0; i < count; ++i) {
+            auto* keyword = keywordForm->keywords[i];
+            if (!keyword) continue;
+            const char* edid = keyword->GetFormEditorID();
+            if (!edid || !*edid) continue;
+            const std::string keywordId = ToLower(edid);
+            for (const auto wanted : editorIds) {
+                if (keywordId == ToLower(std::string(wanted))) return true;
+            }
+        }
+        return false;
+    }
+
+    bool FormEditorIDContains(RE::TESForm* form, std::string_view needle)
+    {
+        if (!form) return false;
+        const char* edid = form->GetFormEditorID();
+        if (!edid || !*edid) return false;
+        return ToLower(edid).find(ToLower(std::string(needle))) != std::string::npos;
+    }
+
+    // Grenades, mines and other throwables are WEAP records carrying the throwable
+    // inventory/weapon-type keywords. The keywords come from the base game (and are
+    // used by vanilla/Starvival Papyrus filters), so no FormID or editor-specific
+    // lookup is needed.
+    bool LooksLikeThrowable(RE::TESForm* form)
+    {
+        if (!form || form->GetFormType() != RE::FormType::kWEAP) return false;
+        if (FormHasKeywordEditorID(form, { "InventoryCategoryWeaponThrowable", "WeaponTypeThrown", "WeaponTypeMine", "Throwable" })) {
+            return true;
+        }
+        if (FormEditorIDContains(form, "grenade") || FormEditorIDContains(form, "landmine")) return true;
+        const char* edid = form->GetFormEditorID();
+        if (edid && *edid) {
+            const auto lower = ToLower(edid);
+            if (lower.size() >= 4 && lower.compare(lower.size() - 4, 4, "mine") == 0) return true;
+        }
+        return false;
+    }
+
+    // Starborn powers are SPEL records with the Artifact_Power keyword (the vanilla
+    // check in CompanionAffinityEventsScript.psc) and an ArtifactPower* EditorID
+    // (e.g. ArtifactPowerSupernova_Spell).
+    bool LooksLikeStarbornPower(RE::TESForm* form)
+    {
+        if (!form || form->GetFormType() != RE::FormType::kSPEL) return false;
+        if (FormHasKeywordEditorID(form, { "Artifact_Power" })) return true;
+        const char* edid = form->GetFormEditorID();
+        if (!edid || !*edid) return false;
+        return ToLower(edid).starts_with("artifactpower");
     }
 
     bool IsPlayerFemale()
@@ -469,8 +552,11 @@ namespace
         case kOxygen: return c == "oxygen";
         case kHazard: return c == "cold" || c == "heat";
         case kLoot: return c == "loot";
+        case kThrow: return c == "throw" || c == "throwable" || c == "grenade";
+        case kPower: return c == "power" || c == "starborn";
         default:  // menus take only the conversational categories
-            return c != "combat" && c != "hit" && c != "vehicle" && c != "oxygen" && c != "cold" && c != "heat" && c != "loot";
+            return c != "combat" && c != "hit" && c != "vehicle" && c != "oxygen" && c != "cold" && c != "heat" &&
+                   c != "loot" && c != "throw" && c != "throwable" && c != "grenade" && c != "power" && c != "starborn";
         }
     }
 
@@ -870,8 +956,13 @@ namespace
             masterEnabled, mode, chance, enabled, cooldown, voiceType);
 
         auto row = PickLine(voiceType, trigger);
+        if (!row && (trigger == kHit || trigger == kThrow || trigger == kPower)) {
+            // No dedicated lines in voice_index.csv yet: reuse the warning/combat pool.
+            row = PickLine(voiceType, kCombat);
+        }
         if (!row) {
-            if (trigger == Trigger::kHit) { row = PickLine(voiceType, Trigger::kCombat); } if (!row) { std::scoped_lock lock(g_state.mtx); g_state.lastPlay[trigger] = std::chrono::steady_clock::now(); return; }
+            std::scoped_lock lock(g_state.mtx);
+            g_state.lastPlay[trigger] = std::chrono::steady_clock::now();
             return;
         }
 
@@ -1023,6 +1114,12 @@ namespace
         if (g_resetMonitor.exchange(false)) {
             previous = current;
             hazardWasChanging = false;
+            {
+                std::scoped_lock lock(g_state.mtx);
+                // Re-baseline event counters so a loaded save never fires on its stored count.
+                g_state.lastThrowCounter = -1;
+                g_state.lastPowerCounter = -1;
+            }
             return;
         }
 
@@ -1061,6 +1158,70 @@ namespace
                         REX::INFO("{}: Loot ignored: form {:08X} lookup failed", kPluginName, lootFormID);
                     } else if (FormHasRarityKeyword(form)) {
                         TrySpeak(kLoot, "rare loot");
+                    }
+                }
+            }
+        }
+
+        // Throw reactions: Papyrus OnItemRemoved increments SSF_ThrowTriggerCounter
+        // and stores the removed base item FormID + transfer reason. Only throwable
+        // WEAP forms (grenades, mines) trigger; drops of everything else are ignored.
+        {
+            int throwCounter = -1;
+            RE::TESFormID throwFormID = 0;
+            int throwReason = -1;
+            {
+                std::scoped_lock lock(g_state.mtx);
+                if (g_state.globThrowCounter) throwCounter = ReadGlobalInt(g_state.globThrowCounter, -1);
+                if (g_state.globLastThrowFormID) {
+                    const auto rawId = std::lround(g_state.globLastThrowFormID->GetValue());
+                    if (rawId > 0) throwFormID = static_cast<RE::TESFormID>(rawId);
+                }
+                if (g_state.globLastThrowReason) throwReason = ReadGlobalInt(g_state.globLastThrowReason, -1);
+            }
+            if (throwCounter > g_state.lastThrowCounter) {
+                const bool baseline = g_state.lastThrowCounter < 0;
+                g_state.lastThrowCounter = throwCounter;
+                if (!baseline && throwCounter > 0) {
+                    auto* form = throwFormID != 0 ? RE::TESForm::LookupByID(throwFormID) : nullptr;
+                    if (!form) {
+                        REX::INFO("{}: Throw counter advanced but form {:08X} lookup failed (reason={})", kPluginName, throwFormID, throwReason);
+                    } else if (LooksLikeThrowable(form)) {
+                        REX::INFO("{}: Throwable detected: form {:08X} '{}' reason={}", kPluginName, throwFormID, form->GetFormEditorID() ? form->GetFormEditorID() : "", throwReason);
+                        TrySpeak(kThrow, "throwable");
+                    } else if (verbose) {
+                        REX::INFO("{}: Throw counter ignored non-throwable form {:08X} '{}' (reason={})", kPluginName, throwFormID, form->GetFormEditorID() ? form->GetFormEditorID() : "", throwReason);
+                    }
+                }
+            }
+        }
+
+        // Starborn power reactions: Papyrus OnSpellCast increments SSF_PowerTriggerCounter
+        // and stores the cast spell FormID. Only Artifact_Power / ArtifactPower* spells
+        // (Supernova, Anti-Gravity Field, ...) trigger; other spells are ignored.
+        {
+            int powerCounter = -1;
+            RE::TESFormID powerFormID = 0;
+            {
+                std::scoped_lock lock(g_state.mtx);
+                if (g_state.globPowerCounter) powerCounter = ReadGlobalInt(g_state.globPowerCounter, -1);
+                if (g_state.globLastPowerFormID) {
+                    const auto rawId = std::lround(g_state.globLastPowerFormID->GetValue());
+                    if (rawId > 0) powerFormID = static_cast<RE::TESFormID>(rawId);
+                }
+            }
+            if (powerCounter > g_state.lastPowerCounter) {
+                const bool baseline = g_state.lastPowerCounter < 0;
+                g_state.lastPowerCounter = powerCounter;
+                if (!baseline && powerCounter > 0) {
+                    auto* form = powerFormID != 0 ? RE::TESForm::LookupByID(powerFormID) : nullptr;
+                    if (!form) {
+                        REX::INFO("{}: Power counter advanced but form {:08X} lookup failed", kPluginName, powerFormID);
+                    } else if (LooksLikeStarbornPower(form)) {
+                        REX::INFO("{}: Starborn power detected: form {:08X} '{}'", kPluginName, powerFormID, form->GetFormEditorID() ? form->GetFormEditorID() : "");
+                        TrySpeak(kPower, "starborn power");
+                    } else if (verbose) {
+                        REX::INFO("{}: Power counter ignored non-power spell {:08X} '{}'", kPluginName, powerFormID, form->GetFormEditorID() ? form->GetFormEditorID() : "");
                     }
                 }
             }
@@ -1275,7 +1436,7 @@ namespace
 // through Papyrus events instead.
 SFSE_PLUGIN_VERSION = []() noexcept {
     SFSE::PluginVersionData v{};
-    v.PluginVersion({ 1, 4, 2, 0 });
+    v.PluginVersion({ 1, 5, 0, 0 });
     v.PluginName(kPluginName);
     v.AuthorName("Sonic1SVK");
     v.UsesSigScanning(true);

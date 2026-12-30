@@ -199,5 +199,18 @@
   "SSF_Line_GenericMaleEvenToned_00327f2b": "8C5",
   "SSF_Line_GenericMaleEvenToned_006ebb60": "8C6",
   "SSF_Line_GenericFemaleEvenToned_00327f2b": "8C7",
-  "SSF_Line_GenericFemaleEvenToned_006ebb60": "8C8"
+  "SSF_Line_GenericFemaleEvenToned_006ebb60": "8C8",
+  "SSF_ThrowTriggerCounter": "8C9",
+  "SSF_Glob_LastThrowFormID": "8CA",
+  "SSF_Glob_LastThrowReason": "8CB",
+  "SSF_PowerTriggerCounter": "8CC",
+  "SSF_Glob_LastPowerFormID": "8CD",
+  "SSF_Glob_ThrowEnabled": "8CE",
+  "SSF_Glob_ThrowCooldown": "8CF",
+  "SSF_ThrowEnabled": "8D0",
+  "SSF_ThrowCooldown": "8D1",
+  "SSF_Glob_PowerEnabled": "8D2",
+  "SSF_Glob_PowerCooldown": "8D3",
+  "SSF_PowerEnabled": "8D4",
+  "SSF_PowerCooldown": "8D5"
 }

@@ -19,6 +19,7 @@ A small Starfield mod that plays short vanilla voice lines when supported menus 
 - **Papyrus quest script** (`papyrus/SSF_OptionsQuestScript.psc`)
   - Listens for `OnGameplayOptionChanged` and `OnPlayerLoadGame`.
   - Copies `GameplayOption.GetValue()` into the TESGlobal mirrors (clean native pattern, no C++ struct offset guessing).
+  - Forwards safe gameplay events (combat, sit/vehicle, loot, throwable use and spell cast) as TESGlobal counters and FormIDs so the C++ plugin needs no version-specific event addresses.
 
 - **SFSE plugin** (`plugin/`, C++23, xmake, CommonLibSF)
   - Registers a `RE::MenuOpenCloseEvent` sink.
@@ -74,6 +75,13 @@ xmake -y
 - The plugin uses the **safe** Gameplay Option sync pattern (GPOF -> Papyrus -> TESGlobal -> C++ reads TESGlobal). No raw BGSGameplayOption struct offset guessing.
 - Voice playback uses Wwise external source. The Wwise event name/ID is configurable in `SaySomethingStarfield.ini` because the exact event with an external-source slot can vary by setup.
 - `voice_index.csv` was generated from Starfield BA2/ESM voice data (no `.wem` extraction required).
+
+## Version 1.5.0
+
+- Grenade / mine reactions: throwing a throwable plays a short warning line. Detected through the Papyrus `OnItemRemoved` event; only throwable WEAP records (keywords `InventoryCategoryWeaponThrowable` / `WeaponTypeThrown` / `WeaponTypeMine` or a matching EditorID) trigger, so drops and other item removals are ignored.
+- Starborn power reactions: casting a power such as Supernova plays a short combat/warning line. Detected through the Papyrus `OnSpellCast` event; only `Artifact_Power` / `ArtifactPower*` spells trigger, so ordinary spells are ignored.
+- New Gameplay Options: `Say Something: Grenade / mine lines` (default on, 10 s cooldown) and `Say Something: Starborn power lines` (default on, 20 s cooldown), plus matching `Throw*` / `Power*` INI fallbacks.
+- Dedicated `Throw`/`Throwable`/`Grenade` and `Power`/`Starborn` categories are supported in `voice_index.csv`; if absent, the plugin falls back to the existing `Combat` warning lines.
 
 ## Version 1.4.2
 

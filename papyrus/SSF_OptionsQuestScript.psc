@@ -1,7 +1,9 @@
 ScriptName SSF_OptionsQuestScript extends Quest
 
 {Say Something, Starfield: copies Gameplay Options into TESGlobal mirrors that the SFSE plugin reads.
- Uses the same proven pattern as Starlight (OnGameplayOptionChanged + GetValue -> GlobalVariable.SetValue).}
+ Uses the same proven pattern as Starlight (OnGameplayOptionChanged + GetValue -> GlobalVariable.SetValue).
+ Also forwards safe gameplay events (spell cast, throwable use, combat, sit, loot) as TESGlobal counters
+ so the SFSE plugin never needs version-specific event addresses.}
 
 GameplayOption Property SSF_Enabled Auto Const Mandatory
 {Master enable/disable for Say Something voice lines}
@@ -61,6 +63,21 @@ GlobalVariable Property SSF_Glob_LootCooldown Auto Const Mandatory
 GlobalVariable Property SSF_Glob_LastLootFormID Auto Const Mandatory
 GlobalVariable Property SSF_Glob_LootTriggerCounter Auto Const Mandatory
 
+GameplayOption Property SSF_ThrowEnabled Auto Const Mandatory
+GlobalVariable Property SSF_Glob_ThrowEnabled Auto Const Mandatory
+GameplayOption Property SSF_ThrowCooldown Auto Const Mandatory
+GlobalVariable Property SSF_Glob_ThrowCooldown Auto Const Mandatory
+GlobalVariable Property SSF_ThrowTriggerCounter Auto Const Mandatory
+GlobalVariable Property SSF_Glob_LastThrowFormID Auto Const Mandatory
+GlobalVariable Property SSF_Glob_LastThrowReason Auto Const Mandatory
+
+GameplayOption Property SSF_PowerEnabled Auto Const Mandatory
+GlobalVariable Property SSF_Glob_PowerEnabled Auto Const Mandatory
+GameplayOption Property SSF_PowerCooldown Auto Const Mandatory
+GlobalVariable Property SSF_Glob_PowerCooldown Auto Const Mandatory
+GlobalVariable Property SSF_PowerTriggerCounter Auto Const Mandatory
+GlobalVariable Property SSF_Glob_LastPowerFormID Auto Const Mandatory
+
 Event OnQuestInit()
     RegisterEvents()
 EndEvent
@@ -90,12 +107,15 @@ Event OnGameplayOptionChanged(GameplayOption[] aChangedOptions)
 EndEvent
 
 Function RegisterEvents()
+    Actor player = Game.GetPlayer()
     RegisterForGameplayOptionChangedEvent()
-    RegisterForRemoteEvent(Game.GetPlayer(), "OnPlayerLoadGame")
-    RegisterForRemoteEvent(Game.GetPlayer(), "OnCombatStateChanged")
-    RegisterForRemoteEvent(Game.GetPlayer(), "OnSit")
-    RegisterForRemoteEvent(Game.GetPlayer(), "OnItemAdded")
-    RegisterForHitEvent(Game.GetPlayer())
+    RegisterForRemoteEvent(player, "OnPlayerLoadGame")
+    RegisterForRemoteEvent(player, "OnCombatStateChanged")
+    RegisterForRemoteEvent(player, "OnSit")
+    RegisterForRemoteEvent(player, "OnItemAdded")
+    RegisterForRemoteEvent(player, "OnItemRemoved")
+    RegisterForRemoteEvent(player, "OnSpellCast")
+    RegisterForHitEvent(player)
     AddInventoryEventFilter(None)
     Sync()
 EndFunction
@@ -111,8 +131,39 @@ Event ObjectReference.OnItemAdded(ObjectReference akSender, Form akBaseItem, int
     EndIf
 EndEvent
 
-Event Actor.OnCombatStateChanged(Actor akSender, Actor akTarget, int aeCombatState)
-    If aeCombatState == 1
+Event ObjectReference.OnItemRemoved(ObjectReference akSender, Form akBaseItem, int aiItemCount, ObjectReference akItemReference, ObjectReference akDestContainer, int aiTransferReason)
+    ; Thrown grenades/mines are consumed from the player's inventory. The plugin
+    ; checks the reported FormID against throwable weapon keywords, so other
+    ; removals (dropped items, ammo use, food) are ignored on the C++ side.
+    If akSender == Game.GetPlayer() && akBaseItem != None && akDestContainer == None
+        If SSF_Glob_LastThrowFormID != None
+            SSF_Glob_LastThrowFormID.SetValue(akBaseItem.GetFormID() as float)
+        EndIf
+        If SSF_Glob_LastThrowReason != None
+            SSF_Glob_LastThrowReason.SetValue(aiTransferReason as float)
+        EndIf
+        If SSF_ThrowTriggerCounter != None
+            SSF_ThrowTriggerCounter.SetValue(SSF_ThrowTriggerCounter.GetValue() + 1.0)
+        EndIf
+    EndIf
+EndEvent
+
+Event ObjectReference.OnSpellCast(ObjectReference akSender, Form akSpell)
+    ; Starborn powers (ArtifactPower* spells, keyword Artifact_Power) are cast
+    ; through the spell system, so OnSpellCast sees them. The plugin filters the
+    ; spell FormID so ordinary spells, potions and ingredients are ignored.
+    If akSender == Game.GetPlayer() && akSpell != None
+        If SSF_Glob_LastPowerFormID != None
+            SSF_Glob_LastPowerFormID.SetValue(akSpell.GetFormID() as float)
+        EndIf
+        If SSF_PowerTriggerCounter != None
+            SSF_PowerTriggerCounter.SetValue(SSF_PowerTriggerCounter.GetValue() + 1.0)
+        EndIf
+    EndIf
+EndEvent
+
+Event Actor.OnCombatStateChanged(Actor akSender, ObjectReference akTarget, int aeCombatState)
+    If akSender == Game.GetPlayer() && aeCombatState == 1
         IncrementCombatTriggerCounter()
     EndIf
 EndEvent
@@ -150,6 +201,10 @@ Function Sync()
     CopyOption(SSF_HazardCooldown, SSF_Glob_HazardCooldown)
     CopyOption(SSF_EnableLoot, SSF_Glob_EnableLoot)
     CopyOption(SSF_LootCooldown, SSF_Glob_LootCooldown)
+    CopyOption(SSF_ThrowEnabled, SSF_Glob_ThrowEnabled)
+    CopyOption(SSF_ThrowCooldown, SSF_Glob_ThrowCooldown)
+    CopyOption(SSF_PowerEnabled, SSF_Glob_PowerEnabled)
+    CopyOption(SSF_PowerCooldown, SSF_Glob_PowerCooldown)
     If SSF_VoiceMode != None && SSF_Glob_VoiceMode != None
         SSF_Glob_VoiceMode.SetValue(SSF_VoiceMode.GetValue())
     EndIf
