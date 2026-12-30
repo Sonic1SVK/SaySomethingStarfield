@@ -30,7 +30,7 @@
 namespace
 {
     constexpr std::string_view kPluginName = "SaySomethingStarfield";
-    constexpr std::string_view kPluginVersion = "1.5.7";
+    constexpr std::string_view kPluginVersion = "1.5.8";
     constexpr std::string_view kEspName = "SaySomethingStarfield.esm";
 
     // EditorIDs from SaySomethingStarfield.esm
@@ -815,7 +815,8 @@ namespace
         }
         volumePercent = std::clamp(volumePercent, 0, 200);
         const float multiplier = static_cast<float>(volumePercent) / 100.0f;
-        SendBusVolume(gameObject, multiplier);
+        const bool sent = SendBusVolume(gameObject, multiplier);
+        REX::DEBUG("{}: volume applied percent={} multiplier={:.2f} gameObject={} sent={}", kPluginName, volumePercent, multiplier, gameObject, sent);
     }
 
     // Post a Wwise external source on a specific game object.
@@ -1513,7 +1514,7 @@ namespace
 // through Papyrus events instead.
 SFSE_PLUGIN_VERSION = []() noexcept {
     SFSE::PluginVersionData v{};
-    v.PluginVersion({ 1, 5, 7, 0 });
+    v.PluginVersion({ 1, 5, 8, 0 });
     v.PluginName(kPluginName);
     v.AuthorName("Sonic1SVK");
     v.UsesSigScanning(true);
