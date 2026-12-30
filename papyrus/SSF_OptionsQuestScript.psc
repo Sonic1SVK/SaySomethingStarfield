@@ -78,6 +78,10 @@ GlobalVariable Property SSF_Glob_PowerCooldown Auto Const Mandatory
 GlobalVariable Property SSF_PowerTriggerCounter Auto Const Mandatory
 GlobalVariable Property SSF_Glob_LastPowerFormID Auto Const Mandatory
 
+GlobalVariable Property SSF_Glob_LipSyncRequest Auto Const Mandatory
+
+float LastLipSyncRequest = 0.0
+
 Event OnQuestInit()
     RegisterEvents()
 EndEvent
@@ -117,7 +121,51 @@ Function RegisterEvents()
     RegisterForRemoteEvent(player, "OnSpellCast")
     RegisterForHitEvent(player)
     AddInventoryEventFilter(None)
+    StartTimer(0.25, 42)
     Sync()
+EndFunction
+
+Event OnTimer(int aiTimerID)
+    If aiTimerID == 42
+        CheckLipSyncRequest()
+        StartTimer(0.25, 42)
+    EndIf
+EndEvent
+
+Function CheckLipSyncRequest()
+    If SSF_Glob_LipSyncRequest == None
+        Return
+    EndIf
+    float req = SSF_Glob_LipSyncRequest.GetValue()
+    If req > 0.0 && req != LastLipSyncRequest
+        LastLipSyncRequest = req
+        SSF_Glob_LipSyncRequest.SetValue(0.0)
+        DoVendorLipFlap()
+    ElseIf req <= 0.0
+        LastLipSyncRequest = 0.0
+    EndIf
+EndFunction
+
+Function DoVendorLipFlap()
+    ; Vendor-only lip flap (Cassiopeia Papyrus Extender). Soft dependency:
+    ; only runs when Cassiopeia DLL is installed/providing natives.
+    Actor p = Game.GetPlayer()
+    If p == None
+        Return
+    EndIf
+    ; Request is emitted by C++ only for vendor DialogueMenu/BarterMenu.
+    ; Simple mouth pulse approximation (not real FaceFX phonemes).
+    CassiopeiaPapyrusExtender.SetMorphValue(p, "Jaw_Open", 0.55)
+    Utility.Wait(0.10)
+    CassiopeiaPapyrusExtender.SetMorphValue(p, "Jaw_Open", 0.15)
+    Utility.Wait(0.08)
+    CassiopeiaPapyrusExtender.SetMorphValue(p, "Jaw_Open", 0.45)
+    Utility.Wait(0.10)
+    CassiopeiaPapyrusExtender.SetMorphValue(p, "Jaw_Open", 0.10)
+    Utility.Wait(0.08)
+    CassiopeiaPapyrusExtender.SetMorphValue(p, "Jaw_Open", 0.35)
+    Utility.Wait(0.10)
+    CassiopeiaPapyrusExtender.SetMorphValue(p, "Jaw_Open", 0.0)
 EndFunction
 
 Event ObjectReference.OnItemAdded(ObjectReference akSender, Form akBaseItem, int aiItemCount, ObjectReference akItemReference, ObjectReference akSourceContainer, int aiTransferReason)

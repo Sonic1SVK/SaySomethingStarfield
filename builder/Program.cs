@@ -97,6 +97,8 @@ static class Program
             globPowerTriggerCounter.Data = 0f;
             var globLastPowerFormID = mod.Globals.AddNew("SSF_Glob_LastPowerFormID");
             globLastPowerFormID.Data = 0f;
+            var globLipSyncRequest = mod.Globals.AddNew("SSF_Glob_LipSyncRequest");
+            globLipSyncRequest.Data = 0f;
 
             // -----------------------------------------------------------------
             // Gameplay Options (native Settings > Gameplay Options).
@@ -273,6 +275,7 @@ static class Program
             script.Properties.Add(ObjectProp("SSF_Glob_LastThrowReason", globLastThrowReason.FormKey));
             script.Properties.Add(ObjectProp("SSF_PowerTriggerCounter", globPowerTriggerCounter.FormKey));
             script.Properties.Add(ObjectProp("SSF_Glob_LastPowerFormID", globLastPowerFormID.FormKey));
+            script.Properties.Add(ObjectProp("SSF_Glob_LipSyncRequest", globLipSyncRequest.FormKey));
             foreach (var (name, target) in triggerProps)
                 script.Properties.Add(ObjectProp(name, target));
             adapter.Scripts.Add(script);

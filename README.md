@@ -78,6 +78,11 @@ xmake -y
 - `voice_index.csv` is the source of truth for available lines. If you change it, rebuild the ESM/package (GitHub Actions does this).
 - The plugin uses signature-based address independence with no Address Library dependency and no game-struct use; no runtime `REL::ID` lookups are performed.
 
+## Version 1.5.1
+
+- Vendor lip-flap MVP (optional): when a bark plays on vendor/dialogue interaction (`BarterMenu` / `DialogueMenu`), SSS requests a short mouth-flap animation through Cassiopeia Papyrus Extender (`SetMorphValue`). Soft dependency; if Cassiopeia is not installed, disable `LipSyncVendors` in INI.
+- This is not true FaceFX phoneme lip sync.
+
 ## Version 1.5.0
 
 - Grenade / mine reactions: throwing a throwable plays a short warning line. Detected through the Papyrus `OnItemRemoved` event; only throwable WEAP records (keywords `InventoryCategoryWeaponThrowable` / `WeaponTypeThrown` / `WeaponTypeMine` or matching EditorID) trigger.

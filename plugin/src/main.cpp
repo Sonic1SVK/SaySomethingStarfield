@@ -29,7 +29,7 @@
 namespace
 {
     constexpr std::string_view kPluginName = "SaySomethingStarfield";
-    constexpr std::string_view kPluginVersion = "1.5.0";
+    constexpr std::string_view kPluginVersion = "1.5.1";
     constexpr std::string_view kEspName = "SaySomethingStarfield.esm";
 
     // EditorIDs from SaySomethingStarfield.esm
@@ -45,6 +45,7 @@ namespace
     constexpr std::string_view kGlobLastThrowReason = "SSF_Glob_LastThrowReason";
     constexpr std::string_view kGlobPowerCounter = "SSF_PowerTriggerCounter";
     constexpr std::string_view kGlobLastPowerFormID = "SSF_Glob_LastPowerFormID";
+    constexpr std::string_view kGlobLipSyncRequest = "SSF_Glob_LipSyncRequest";
     constexpr std::string_view kGlobVolumeGlobal = "SSF_VolumeGlobal";
     constexpr std::string_view kGlobEnabled = "SSF_Enabled";
     constexpr std::string_view kGlobClearLog = "SSF_Glob_ClearLog";
@@ -107,6 +108,7 @@ namespace
         std::array<bool, kTriggerCount> triggerEnabled{};
         std::array<int, kTriggerCount>  triggerCooldown{};
         bool logVerbose{ false };
+        bool lipSyncVendors{ true };
     };
 
     struct State
@@ -132,6 +134,7 @@ namespace
         RE::TESGlobal* globLastThrowReason{ nullptr };
         RE::TESGlobal* globPowerCounter{ nullptr };
         RE::TESGlobal* globLastPowerFormID{ nullptr };
+        RE::TESGlobal* globLipSyncRequest{ nullptr };
         RE::TESGlobal* globVolumeGlobal{ nullptr };
         RE::TESGlobal* globMasterEnabled{ nullptr };  // master SSF_Enabled
         RE::TESGlobal* globClearLog{ nullptr };
@@ -279,6 +282,7 @@ namespace
         g_state.settings.wwiseEventIdHex = ParseHexU32(kv, "WwiseEventIDHex", 0);
         g_state.settings.volumePercent = std::clamp(ParseInt(kv, "VolumePercent", 120), 10, 200);
         g_state.settings.logVerbose = ParseBool(kv, "LogVerbose", false);
+        g_state.settings.lipSyncVendors = ParseBool(kv, "LipSyncVendors", true);
         for (std::size_t i = kCombat; i < kTriggerCount; ++i) {
             const std::string name = kTriggers[i].name;
             g_state.settings.triggerEnabled[i] = ParseBool(kv, (name + "Enabled").c_str(), kTriggers[i].enabled);
@@ -378,6 +382,7 @@ namespace
         auto* thr = RE::TESGlobal::LookupByEditorID<RE::TESGlobal>(kGlobLastThrowReason);
         auto* pwc = RE::TESGlobal::LookupByEditorID<RE::TESGlobal>(kGlobPowerCounter);
         auto* pwf = RE::TESGlobal::LookupByEditorID<RE::TESGlobal>(kGlobLastPowerFormID);
+        auto* lsr = RE::TESGlobal::LookupByEditorID<RE::TESGlobal>(kGlobLipSyncRequest);
         auto* vg = RE::TESGlobal::LookupByEditorID<RE::TESGlobal>(kGlobVolumeGlobal);
         auto* ge = RE::TESGlobal::LookupByEditorID<RE::TESGlobal>(kGlobEnabled);
         auto* cl = RE::TESGlobal::LookupByEditorID<RE::TESGlobal>(kGlobClearLog);
@@ -404,6 +409,7 @@ namespace
         g_state.globLastThrowReason = thr;
         g_state.globPowerCounter = pwc;
         g_state.globLastPowerFormID = pwf;
+        g_state.globLipSyncRequest = lsr;
         g_state.globVolumeGlobal = vg;
         g_state.globMasterEnabled = ge;
         g_state.globClearLog = cl;
@@ -976,6 +982,9 @@ namespace
         {
             std::scoped_lock lock(g_state.mtx);
             g_state.lastPlay[trigger] = std::chrono::steady_clock::now();
+            if (g_state.settings.lipSyncVendors && trigger == kMenu && (source == "BarterMenu" || source == "DialogueMenu") && g_state.globLipSyncRequest) {
+                g_state.globLipSyncRequest->value = g_state.globLipSyncRequest->value + 1.0f;
+            }
         }
         GetWorker().Submit(std::move(*row));
     }
