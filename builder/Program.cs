@@ -215,6 +215,7 @@ static class Program
                 description: "Toggle ON to play one test voice line now (for volume/testing). Resets to OFF automatically.",
                 defaultOn: false);
             groupOptions.Add(optClearLog);
+            groupOptions.Add(optTestVoice);
             GameplayOptions.Group(mod, "SSF_OptionsGroup", "Say Something, Starfield", groupOptions);
 
             // -----------------------------------------------------------------
