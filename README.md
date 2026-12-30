@@ -78,6 +78,14 @@ xmake -y
 - `voice_index.csv` is the source of truth for available lines. If you change it, rebuild the ESM/package (GitHub Actions does this).
 - The plugin uses signature-based address independence with no Address Library dependency and no game-struct use; no runtime `REL::ID` lookups are performed.
 
+## Version 1.5.2
+
+- Fix: master **Enabled** switch now reads `SSF_Glob_Enabled` (Gameplay Option mirror) instead of the wrong global name.
+- Fix: loot trigger now reacts only to **weapons/armor** with rare/epic/legendary rarity (avoids false positives like crafting resources).
+- Fix: builder lock path is stable in CI (`builder/SaySomethingStarfield.ids.lock.json`) and CI fails if records are missing from the lock.
+- Volume slider value is synced but runtime Wwise volume scaling is not implemented yet (logged once).
+- Plugin metadata/version cleanup.
+
 ## Version 1.5.1
 
 - Vendor lip-flap MVP (optional): when a bark plays on vendor/dialogue interaction (`BarterMenu` / `DialogueMenu`), SSS requests a short mouth-flap animation through Cassiopeia Papyrus Extender (`SetMorphValue`). Soft dependency; if Cassiopeia is not installed, disable `LipSyncVendors` in INI.

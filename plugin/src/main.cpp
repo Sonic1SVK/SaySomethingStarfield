@@ -29,7 +29,7 @@
 namespace
 {
     constexpr std::string_view kPluginName = "SaySomethingStarfield";
-    constexpr std::string_view kPluginVersion = "1.5.1";
+    constexpr std::string_view kPluginVersion = "1.5.2";
     constexpr std::string_view kEspName = "SaySomethingStarfield.esm";
 
     // EditorIDs from SaySomethingStarfield.esm
@@ -47,7 +47,7 @@ namespace
     constexpr std::string_view kGlobLastPowerFormID = "SSF_Glob_LastPowerFormID";
     constexpr std::string_view kGlobLipSyncRequest = "SSF_Glob_LipSyncRequest";
     constexpr std::string_view kGlobVolumeGlobal = "SSF_VolumeGlobal";
-    constexpr std::string_view kGlobEnabled = "SSF_Enabled";
+    constexpr std::string_view kGlobEnabled = "SSF_Glob_Enabled";
     constexpr std::string_view kGlobClearLog = "SSF_Glob_ClearLog";
 
     enum class VoiceMode : int
@@ -763,10 +763,12 @@ namespace
     // Signature (Wwise SDK): void SetGameObjectOutputBusVolume(AkGameObjectID in_emitterObjID, AkGameObjectID in_listenerObjID, AkReal32 in_fControlValue)
     // The pinned CommonLibSF headers do not expose this function; it is declared here
     // with the Wwise SDK signature so the call site is explicit.
-    void SetGameObjectOutputBusVolume(std::uint64_t in_emitterObjID, std::uint64_t in_listenerObjID, float in_fControlValue)
+    void SetGameObjectOutputBusVolume(std::uint64_t, std::uint64_t, float)
     {
-        // Placeholder: the actual Wwise API is not available through the pinned
-        // CommonLibSF headers.
+        static std::atomic<bool> warned{ false };
+        if (!warned.exchange(true)) {
+            REX::WARN("{}: VolumePercent is stored/synced but runtime Wwise volume scaling is not implemented in this build.", kPluginName);
+        }
     }
 
     // Apply the SSF_VolumeGlobal volume (percent) as a multiplier on the player's
@@ -1165,8 +1167,12 @@ namespace
                     auto* form = RE::TESForm::LookupByID(lootFormID);
                     if (!form) {
                         REX::INFO("{}: Loot ignored: form {:08X} lookup failed", kPluginName, lootFormID);
+                    } else if (!form->IsWeapon() && !form->IsArmor()) {
+                        REX::DEBUG("{}: Loot ignored: form {:08X} not weapon/armor", kPluginName, lootFormID);
                     } else if (FormHasRarityKeyword(form)) {
                         TrySpeak(kLoot, "rare loot");
+                    } else {
+                        REX::DEBUG("{}: Loot ignored: form {:08X} weapon/armor not rare/epic/legendary", kPluginName, lootFormID);
                     }
                 }
             }
@@ -1447,11 +1453,12 @@ namespace
 // through Papyrus events instead.
 SFSE_PLUGIN_VERSION = []() noexcept {
     SFSE::PluginVersionData v{};
-    v.PluginVersion({ 1, 5, 0, 0 });
+    v.PluginVersion({ 1, 5, 2, 0 });
     v.PluginName(kPluginName);
     v.AuthorName("Sonic1SVK");
     v.UsesSigScanning(true);
-    v.HasNoStructUse(true);
+    v.UsesAddressLibrary(false);
+    v.HasNoStructUse(false);
     return v;
 }();
 

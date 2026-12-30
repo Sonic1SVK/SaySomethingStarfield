@@ -284,15 +284,17 @@ static class Program
             // -----------------------------------------------------------------
             // IdLock + write
             // -----------------------------------------------------------------
-            var lockPath = Path.Combine(AppContext.BaseDirectory, "SaySomethingStarfield.ids.lock.json");
+            var lockPath = Path.GetFullPath(Path.Combine("builder", "SaySomethingStarfield.ids.lock.json"));
             if (!File.Exists(lockPath))
             {
-                // try project dir
-                var projectDirLock = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "SaySomethingStarfield.ids.lock.json"));
-                if (File.Exists(projectDirLock)) lockPath = projectDirLock;
-                else lockPath = Path.Combine(outDir, "SaySomethingStarfield.ids.lock.json");
+                // Back-compat for older local layouts.
+                var alt = Path.Combine(AppContext.BaseDirectory, "SaySomethingStarfield.ids.lock.json");
+                if (File.Exists(alt)) lockPath = alt;
             }
-            Console.WriteLine(IdLock.Apply(mod, lockPath));
+            var ids = IdLock.Apply(mod, lockPath);
+            Console.WriteLine(ids);
+            if (ids.Added > 0 && Environment.GetEnvironmentVariable("GITHUB_ACTIONS") == "true")
+                throw new Exception($"{ids.Added} records are not in {lockPath}. Build once on your PC and commit that file.");
 
             var writeOptions = new WriteOptions
             {
