@@ -1,20 +1,15 @@
-# SaySomethingStarfield
+﻿# SaySomethingStarfield
 
-A small Starfield mod that plays short vanilla voice lines when supported menus open.
+A small Starfield mod that plays short vanilla voice lines in reaction to gameplay events.
 
 ## What it includes
 
 - **ESM builder** (`builder/`, C# / .NET 10, `Taosecurity.Starfield.BuildKit`)
   - Reads `voice_index.csv`.
   - Generates `SaySomethingStarfield.esm`.
-  - Creates native Gameplay Options:
-    - `SSF_VoiceMode` (Off / Female Even-Toned / Male Even-Toned / Player Voice Female / Player Voice Male / Random Supported)
-    - `SSF_SpeakChance` (0-100%)
-    - `SSF_CooldownSeconds` (0-60)
-  - Creates TESGlobal mirrors:
-    - `SSF_Glob_VoiceMode`, `SSF_Glob_SpeakChance`, `SSF_Glob_Cooldown`
-  - Creates SoundMarker (SOUN) records mapped to the 4 requested voice types and the selected `voice_index.csv` rows.
-  - Creates a start-game-enabled quest (`SSF_OptionsQuest`) with the Papyrus sync script properties.
+  - Creates native Gameplay Options (voice mode, chance, cooldowns, per-trigger toggles).
+  - Creates TESGlobal mirrors and a start-game-enabled quest (`SSF_OptionsQuest`) with the Papyrus sync script properties.
+  - Creates SoundMarker (SOUN) records mapped to the supported voice types and selected `voice_index.csv` rows.
 
 - **Papyrus quest script** (`papyrus/SSF_OptionsQuestScript.psc`)
   - Listens for `OnGameplayOptionChanged` and `OnPlayerLoadGame`.
@@ -22,12 +17,18 @@ A small Starfield mod that plays short vanilla voice lines when supported menus 
   - Forwards safe gameplay events (combat, sit/vehicle, loot, throwable use and spell cast) as TESGlobal counters and FormIDs so the C++ plugin needs no version-specific event addresses.
 
 - **SFSE plugin** (`plugin/`, C++23, xmake, CommonLibSF)
-  - Registers a `RE::MenuOpenCloseEvent` sink.
-  - Triggers on `BarterMenu`, `DialogueMenu`, `DataMenu` opens.
   - Reads TESGlobal values (Gameplay Options synced by Papyrus) with INI fallback.
-  - Checks player sex via `PlayerCharacter::GetSingleton()->GetNPC()->IsFemale()` (available for voice/mode logic).
-  - Loads the matching WEM from `voice_index.csv` and reads bytes from `Starfield - Voices01/02.ba2` and `VoicesPatch` (BTDX v2 GNRL, stored or zlib), on a background thread.
-  - Plays via `RE::BGSAudio::AkSoundEngine::PostEvent` using an external-source payload (`AkExternalSourceInfo`, Wwise Vorbis).
+  - Triggers on supported menus and gameplay situations.
+  - Loads the matching WEM from `voice_index.csv` and reads bytes from `Starfield - Voices01/02.ba2` and `VoicesPatch`.
+  - Plays via `RE::BGSAudio::AkSoundEngine::PostEvent` using an external-source payload (Wwise external source).
+
+## Triggers
+
+- Menu reactions: `BarterMenu` / `DialogueMenu` / `DataMenu`.
+- Combat / hit / vehicle / oxygen / hazard (hazard off by default).
+- Loot reactions (rare/epic/legendary).
+- Grenade / mine throw (throwable WEAP detection).
+- Starborn power use (Supernova / other `Artifact_Power` spells).
 
 ## Repository layout
 
@@ -73,19 +74,21 @@ xmake -y
 ## Notes
 
 - The plugin uses the **safe** Gameplay Option sync pattern (GPOF -> Papyrus -> TESGlobal -> C++ reads TESGlobal). No raw BGSGameplayOption struct offset guessing.
-- Voice playback uses Wwise external source. The Wwise event name/ID is configurable in `SaySomethingStarfield.ini` because the exact event with an external-source slot can vary by setup.
-- `voice_index.csv` was generated from Starfield BA2/ESM voice data (no `.wem` extraction required).
+- Voice playback uses Wwise external source. The Wwise event name/ID is configurable in `SaySomethingStarfield.ini`.
+- `voice_index.csv` is the source of truth for available lines. If you change it, rebuild the ESM/package (GitHub Actions does this).
+- The plugin uses signature-based address independence with no Address Library dependency and no game-struct use; no runtime `REL::ID` lookups are performed.
 
 ## Version 1.5.0
 
-- Grenade / mine reactions: throwing a throwable plays a short warning line. Detected through the Papyrus `OnItemRemoved` event; only throwable WEAP records (keywords `InventoryCategoryWeaponThrowable` / `WeaponTypeThrown` / `WeaponTypeMine` or a matching EditorID) trigger, so drops and other item removals are ignored.
-- Starborn power reactions: casting a power such as Supernova plays a short combat/warning line. Detected through the Papyrus `OnSpellCast` event; only `Artifact_Power` / `ArtifactPower*` spells trigger, so ordinary spells are ignored.
+- Grenade / mine reactions: throwing a throwable plays a short warning line. Detected through the Papyrus `OnItemRemoved` event; only throwable WEAP records (keywords `InventoryCategoryWeaponThrowable` / `WeaponTypeThrown` / `WeaponTypeMine` or matching EditorID) trigger.
+- Starborn power reactions: casting a Starborn power (e.g. Supernova) plays a short reaction line. Detected through the Papyrus `OnSpellCast` event; only `Artifact_Power` / `ArtifactPower*` spells trigger.
 - New Gameplay Options: `Say Something: Grenade / mine lines` (default on, 10 s cooldown) and `Say Something: Starborn power lines` (default on, 20 s cooldown), plus matching `Throw*` / `Power*` INI fallbacks.
-- Dedicated `Throw`/`Throwable`/`Grenade` and `Power`/`Starborn` categories are supported in `voice_index.csv`; if absent, the plugin falls back to the existing `Combat` warning lines.
+- `voice_index.csv` now includes explicit `Throw` and `Power` categories (with fallback to `Combat` lines when no dedicated category row is found).
+- Added Constellation-mapped reaction lines (Andreja, Sarah Morgan, Barrett, Sam Coe) mapped to player voice types for throw/power reactions.
 
 ## Version 1.4.2
 
-- Plugin metadata is now fully version-independent: signature-based address independence with no Address Library dependency and no game-struct use, so the SFSE plugin loads safely in Creation Kit as well (same mechanism as SFMemoryThreadPoolTuning). No runtime `REL::ID` lookups are performed; combat/vehicle triggers go through Papyrus events.
+- Plugin metadata is now fully version-independent: signature-based address independence with no Address Library dependency and no game-struct use, so the SFSE plugin loads safely in Creation Kit as well. No runtime `REL::ID` lookups are performed; combat/vehicle triggers go through Papyrus events.
 
 ## Version 1.4.1
 
@@ -95,7 +98,6 @@ xmake -y
 
 - Loot reactions: looting a Rare, Epic or Legendary item from a container or corpse plays a short celebration line.
 - Gameplay Options: `Say Something: Loot reactions` (default on) and `Say Something: Loot lines cooldown` (5-120 seconds, default 25).
-- Needs `voice_index.csv` rows in the category `Loot`.
 
 ## Version 1.1.0
 
