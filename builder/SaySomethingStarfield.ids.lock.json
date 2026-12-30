@@ -307,5 +307,7 @@
   "SSF_Line_PlayerVoiceMale01_0009d335": "931",
   "SSF_Line_PlayerVoiceMale01_00680dae": "932",
   "SSF_Line_PlayerVoiceMale01_00c633e6": "933",
-  "SSF_Line_PlayerVoiceFemale01_00a6e413": "934"
+  "SSF_Line_PlayerVoiceFemale01_00a6e413": "934",
+  "SSF_Glob_TestVoice": "935",
+  "SSF_TestVoice": "936"
 }
