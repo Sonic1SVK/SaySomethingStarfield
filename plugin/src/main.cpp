@@ -1204,6 +1204,8 @@ namespace
             RE::TESFormID powerFormID = 0;
             {
                 std::scoped_lock lock(g_state.mtx);
+                if (!g_state.globPowerCounter) g_state.globPowerCounter = RE::TESGlobal::LookupByEditorID<RE::TESGlobal>(kGlobPowerCounter);
+                if (!g_state.globLastPowerFormID) g_state.globLastPowerFormID = RE::TESGlobal::LookupByEditorID<RE::TESGlobal>(kGlobLastPowerFormID);
                 if (g_state.globPowerCounter) powerCounter = ReadGlobalInt(g_state.globPowerCounter, -1);
                 if (g_state.globLastPowerFormID) {
                     const auto rawId = std::lround(g_state.globLastPowerFormID->GetValue());
