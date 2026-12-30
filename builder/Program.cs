@@ -77,6 +77,8 @@ static class Program
             globVolumeGlobal.Data = 120f; // default: 120%
             var globClearLog = mod.Globals.AddNew("SSF_Glob_ClearLog");
             globClearLog.Data = 0f;
+            var globTestVoice = mod.Globals.AddNew("SSF_Glob_TestVoice");
+            globTestVoice.Data = 0f;
             var globEnabled = mod.Globals.AddNew("SSF_Glob_Enabled");
             globEnabled.Data = 1f; // default: enabled
             var globEnableLoot = mod.Globals.AddNew("SSF_Glob_EnableLoot");
@@ -204,6 +206,14 @@ static class Program
             triggerProps.Add(("SSF_Glob_LastLootFormID", globLastLootFormID.FormKey));
             triggerProps.Add(("SSF_Glob_LootTriggerCounter", globLootTriggerCounter.FormKey));
 
+
+
+            var optTestVoice = GameplayOptions.Bool(
+                mod,
+                editorId: "SSF_TestVoice",
+                name: "Say Something: Test voice",
+                description: "Toggle ON to play one test voice line now (for volume/testing). Resets to OFF automatically.",
+                defaultValue: false);
             groupOptions.Add(optClearLog);
             GameplayOptions.Group(mod, "SSF_OptionsGroup", "Say Something, Starfield", groupOptions);
 
@@ -268,6 +278,8 @@ static class Program
             script.Properties.Add(ObjectProp("SSF_ClearLog", optClearLog.FormKey));
             script.Properties.Add(ObjectProp("SSF_VolumeGlobal", globVolumeGlobal.FormKey));
             script.Properties.Add(ObjectProp("SSF_Glob_ClearLog", globClearLog.FormKey));
+            script.Properties.Add(ObjectProp("SSF_TestVoice", optTestVoice.FormKey));
+            script.Properties.Add(ObjectProp("SSF_Glob_TestVoice", globTestVoice.FormKey));
             script.Properties.Add(ObjectProp("SSF_CombatTriggerCounter", globCombatCounter.FormKey));
             script.Properties.Add(ObjectProp("SSF_VehicleTriggerCounter", globVehicleCounter.FormKey));
             script.Properties.Add(ObjectProp("SSF_ThrowTriggerCounter", globThrowTriggerCounter.FormKey));

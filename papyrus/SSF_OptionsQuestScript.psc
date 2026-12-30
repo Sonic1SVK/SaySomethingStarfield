@@ -31,6 +31,10 @@ GameplayOption Property SSF_Volume Auto Const Mandatory
 GameplayOption Property SSF_ClearLog Auto Const Mandatory
 {Toggle ON to clear SaySomethingStarfield.log (resets to OFF automatically).}
 
+GameplayOption Property SSF_TestVoice Auto Const Mandatory
+{Toggle ON to play one test voice line now (resets to OFF automatically).}
+GlobalVariable Property SSF_Glob_TestVoice Auto Const Mandatory
+
 GameplayOption Property SSF_CombatEnabled Auto Const Mandatory
 GlobalVariable Property SSF_Glob_CombatEnabled Auto Const Mandatory
 GameplayOption Property SSF_CombatCooldown Auto Const Mandatory
@@ -267,5 +271,8 @@ Function Sync()
     EndIf
     If SSF_ClearLog != None && SSF_Glob_ClearLog != None
         SSF_Glob_ClearLog.SetValue(SSF_ClearLog.GetValue())
+    EndIf
+    If SSF_TestVoice != None && SSF_Glob_TestVoice != None
+        SSF_Glob_TestVoice.SetValue(SSF_TestVoice.GetValue())
     EndIf
 EndFunction

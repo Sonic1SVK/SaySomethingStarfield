@@ -30,7 +30,7 @@
 namespace
 {
     constexpr std::string_view kPluginName = "SaySomethingStarfield";
-    constexpr std::string_view kPluginVersion = "1.5.3";
+    constexpr std::string_view kPluginVersion = "1.5.4";
     constexpr std::string_view kEspName = "SaySomethingStarfield.esm";
 
     // EditorIDs from SaySomethingStarfield.esm
@@ -50,6 +50,7 @@ namespace
     constexpr std::string_view kGlobVolumeGlobal = "SSF_VolumeGlobal";
     constexpr std::string_view kGlobEnabled = "SSF_Glob_Enabled";
     constexpr std::string_view kGlobClearLog = "SSF_Glob_ClearLog";
+    constexpr std::string_view kGlobTestVoice = "SSF_Glob_TestVoice";
 
     enum class VoiceMode : int
     {
@@ -139,6 +140,7 @@ namespace
         RE::TESGlobal* globVolumeGlobal{ nullptr };
         RE::TESGlobal* globMasterEnabled{ nullptr };  // master SSF_Enabled
         RE::TESGlobal* globClearLog{ nullptr };
+        RE::TESGlobal* globTestVoice{ nullptr };
         int lastCombatCounter = -1;
         int lastVehicleCounter = -1;
         int lastLootCounter = -1;
@@ -387,6 +389,7 @@ namespace
         auto* vg = RE::TESGlobal::LookupByEditorID<RE::TESGlobal>(kGlobVolumeGlobal);
         auto* ge = RE::TESGlobal::LookupByEditorID<RE::TESGlobal>(kGlobEnabled);
         auto* cl = RE::TESGlobal::LookupByEditorID<RE::TESGlobal>(kGlobClearLog);
+        auto* tv = RE::TESGlobal::LookupByEditorID<RE::TESGlobal>(kGlobTestVoice);
         std::scoped_lock lock(g_state.mtx);
         for (std::size_t i = kCombat; i < kTriggerCount; ++i) {
             if (i == kLoot) {
@@ -414,6 +417,7 @@ namespace
         g_state.globVolumeGlobal = vg;
         g_state.globMasterEnabled = ge;
         g_state.globClearLog = cl;
+        g_state.globTestVoice = tv;
         g_state.globalsCached = (vm || vc || cd || cc || lc || llf || vg || ge);
         REX::INFO("{}: globals cached (VoiceMode={}, Chance={}, Cooldown={})",
             kPluginName,
@@ -1365,6 +1369,34 @@ namespace
             lastClear = clearNow;
         }
 
+        // Test voice toggle (Gameplay Option): play one line for current voice mode.
+        {
+            static bool lastTest = false;
+            RE::TESGlobal* testGlob = nullptr;
+            int mode = 0;
+            {
+                std::scoped_lock lock(g_state.mtx);
+                testGlob = g_state.globTestVoice;
+                mode = ReadGlobalInt(g_state.globVoiceMode, g_state.settings.voiceMode);
+            }
+            const bool testNow = testGlob && testGlob->value > 0.5f;
+            if (testNow && !lastTest) {
+                if (mode <= 0) mode = 6; // allow test even when mode is Off
+                const auto voiceType = ResolveVoiceTypeForMode(mode);
+                auto row = PickLine(voiceType, kMenu);
+                if (!row) row = PickLine(voiceType, kCombat);
+                if (!row) row = PickLine(voiceType, kLoot);
+                if (row) {
+                    REX::INFO("{}: Test voice: mode={} voiceType='{}' wem='{}'", kPluginName, mode, voiceType, row->wemPath);
+                    GetWorker().Submit(std::move(*row));
+                } else {
+                    REX::WARN("{}: Test voice: no line found for voiceType='{}' (mode={})", kPluginName, voiceType, mode);
+                }
+                if (testGlob) testGlob->value = 0.0f;
+            }
+            lastTest = testNow;
+        }
+
         // v1.2.6: Do NOT poll player->IsInCombat() for sustained combat (sticky/unreliable in SF 1.16.244).
         // Combat triggers are driven by Papyrus OnCombatStateChanged -> SSF_CombatTriggerCounter only (no REL::ID(0) event sinks).
         previous = current;
@@ -1481,7 +1513,7 @@ namespace
 // through Papyrus events instead.
 SFSE_PLUGIN_VERSION = []() noexcept {
     SFSE::PluginVersionData v{};
-    v.PluginVersion({ 1, 5, 3, 0 });
+    v.PluginVersion({ 1, 5, 4, 0 });
     v.PluginName(kPluginName);
     v.AuthorName("Sonic1SVK");
     v.UsesSigScanning(true);
