@@ -30,7 +30,7 @@
 namespace
 {
     constexpr std::string_view kPluginName = "SaySomethingStarfield";
-    constexpr std::string_view kPluginVersion = "1.5.6";
+    constexpr std::string_view kPluginVersion = "1.5.7";
     constexpr std::string_view kEspName = "SaySomethingStarfield.esm";
 
     // EditorIDs from SaySomethingStarfield.esm
@@ -1439,7 +1439,6 @@ namespace
                     }
                     if (needsCache) {
                         CacheGlobals();
-        PrepareVoiceVolume();
                     }
                     {
                         std::scoped_lock lock(g_state.mtx);
@@ -1473,6 +1472,7 @@ namespace
             REX::INFO("{}: PostDataLoad - loading voice index and caching globals.", kPluginName);
             LoadVoiceIndex();
             CacheGlobals();
+            PrepareVoiceVolume();
             {
                 std::scoped_lock lock(g_state.mtx);
                 REX::INFO("{}: globals after cache: enabled={}, voiceMode={}, chance={}, cooldown={}, volumeGlobal={}",
@@ -1513,7 +1513,7 @@ namespace
 // through Papyrus events instead.
 SFSE_PLUGIN_VERSION = []() noexcept {
     SFSE::PluginVersionData v{};
-    v.PluginVersion({ 1, 5, 6, 0 });
+    v.PluginVersion({ 1, 5, 7, 0 });
     v.PluginName(kPluginName);
     v.AuthorName("Sonic1SVK");
     v.UsesSigScanning(true);
