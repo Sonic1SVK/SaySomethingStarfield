@@ -1476,7 +1476,9 @@ namespace
             PrepareVoiceVolume();
             {
                 std::scoped_lock lock(g_state.mtx);
-                REX::INFO("{}: globals after cache: enabled={}, voiceMode={}, chance={}, cooldown={}, volumeGlobal={}",
+                REX::INFO("{}: test globals: clearLog={} testVoice={}",
+            kPluginName, (void*)g_state.globClearLog, (void*)g_state.globTestVoice);
+        REX::INFO("{}: globals after cache: enabled={}, voiceMode={}, chance={}, cooldown={}, volumeGlobal={}",
                     kPluginName,
                     g_state.globMasterEnabled ? ReadGlobalInt(g_state.globMasterEnabled, -1) : -1,
                     g_state.globVoiceMode ? ReadGlobalInt(g_state.globVoiceMode, -1) : -1,
